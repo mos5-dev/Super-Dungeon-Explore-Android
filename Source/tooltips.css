@@ -1,0 +1,454 @@
+/* Copper frame and a printed card face share the colors of the relevant deck. */
+#guideTip,
+#tip {
+  --deep: #112854;
+  --wash: #2364a2;
+  --fine: #476984;
+  --paper: #e9dab4;
+  width: max-content;
+  max-width: min(326px, 85vw);
+  border: 2px solid #e5bd79;
+  border-radius: 7px;
+  background: #231e31;
+  box-shadow:
+    0 0 0 2px #171427,
+    0 7px 18px #0707118c;
+  color: #201e30;
+  padding: 2px;
+  line-height: 1.25;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  font:
+    600 15px/1.32 'Segoe UI',
+    sans-serif;
+  overflow-wrap: anywhere;
+  max-height: calc(100vh - 20px);
+  overflow: hidden;
+  text-shadow: none;
+}
+#tip {
+  max-width: min(300px, 80%);
+  font-size: 14px;
+}
+:is(#tip, #guideTip)[data-tint='enemy'],
+dialog.enemyAward {
+  --deep: #4e152b;
+  --wash: #ab3341;
+  --fine: #873142;
+  --paper: #e6d1b7;
+}
+:is(#tip, #guideTip)[data-tint='earth'] {
+  --deep: #572426;
+  --wash: #a85b25;
+  --fine: #794125;
+  --paper: #efcc96;
+}
+:is(#tip, #guideTip)[data-tint='potion'] {
+  --deep: #3b194c;
+  --wash: #8b418d;
+  --fine: #743266;
+  --paper: #e6cfcc;
+}
+.inkHead {
+  border-radius: 4px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 7px 11px 8px 6px;
+  background:
+    var(--grain),
+    var(--spiral) right 56%/155px no-repeat,
+    linear-gradient(108deg, var(--deep), var(--wash) 58%, var(--deep));
+  color: #fff7d9;
+  text-shadow: 0 2px 1px #16132f;
+  box-shadow: inset 0 0 0 1px #ffebae5e;
+}
+.inkHead:has(+ .paperNote) {
+  border-radius: 4px 4px 0 0;
+  border-bottom: 2px solid #cea260;
+}
+.illumination {
+  width: 31px;
+  flex: none;
+  color: #ffdf85;
+}
+.inkHead b {
+  font: 400 19px/1.06 var(--headline);
+  letter-spacing: 0.15px;
+}
+.inkHead em {
+  margin-left: auto;
+  color: #ffeba1;
+  white-space: nowrap;
+  font: 400 16px/1 var(--display);
+  text-transform: uppercase;
+}
+.paperNote {
+  isolation: isolate;
+  position: relative;
+  border-radius: 0 0 4px 4px;
+  padding: 9px 13px 10px;
+  background: var(--grain), linear-gradient(108deg, #f1d6a6, #fff5d7 34%, var(--paper));
+  box-shadow:
+    inset 0 0 0 1px #fff1bd,
+    inset 0 0 7px #9c632844;
+}
+.paperNote:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--spiral) right bottom / 195px auto no-repeat;
+  filter: sepia(1) brightness(0.38);
+  opacity: 0.56;
+}
+.paperNote p,
+.paperNote p:first-child {
+  color: #251f2d;
+  margin: 0;
+  font: inherit;
+  text-shadow: 0 1px 1px #fff6ce;
+}
+.paperNote p + p {
+  margin-top: 6px;
+  border-top: 1px solid #84533046;
+  padding-top: 5px;
+  font-size: 0.94em;
+  font-weight: 500;
+}
+.paperNote strong {
+  color: var(--fine);
+  font-weight: 800;
+}
+#tip .inkHead b {
+  font-size: 17px;
+}
+#tip .inkHead {
+  padding: 6px 10px 6px 4px;
+}
+#tip .paperNote {
+  padding: 6px 10px 8px;
+}
+#popup:not(.home, .adventures, .studio) > .title,
+.battleSheet > .split:first-child {
+  padding: 6px 9px 6px 15px;
+  border-radius: 5px;
+  border-block: 1px solid #dbb76f;
+  background:
+    var(--grain),
+    var(--spiral) right center / 295px no-repeat,
+    linear-gradient(102deg, var(--deep, #121936), var(--wash, #275887) 63%, #121930);
+  box-shadow:
+    inset 0 0 0 2px #12142b,
+    0 2px 5px #0406226e;
+}
+dialog.bottlePrompt {
+  --deep: #2b1746;
+  --wash: #713a83;
+}
+dialog .title h2,
+.battleSheet h2 {
+  font-size: clamp(20px, 2.05vw, 29px);
+}
+dialog .title h2:before {
+  content: '◆';
+  font: 400 0.7em/1 serif;
+  margin-right: 10px;
+  color: #eabc70;
+  vertical-align: 12%;
+}
+#side .turnTools {
+  grid-template-columns: 1fr;
+}
+#side .ability.potion:enabled i {
+  background: radial-gradient(circle at 35% 28%, #ec80fd, #8e2186 55%, #480f4f);
+  color: white;
+}
+.dice .die {
+  --tone: #1c6cd4;
+  --shade: #122d82;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  vertical-align: middle;
+  background:
+    radial-gradient(ellipse at 26% 13%, #fff9, transparent 38%),
+    linear-gradient(150deg, var(--tone) 46%, var(--shade));
+  box-shadow:
+    inset 0 0 0 1px #13234477,
+    inset 0 2px 1px #fffa,
+    inset 0 -2px 1px #14042880,
+    0 1px 1px #0f081eb0;
+}
+.dice .die.R {
+  --tone: #e44742;
+  --shade: #8e0c26;
+}
+.dice .die.G {
+  --tone: #28a074;
+  --shade: #064737;
+}
+.dice .die:after {
+  content: '';
+  border: 1px solid #fff7;
+  border-radius: 25%;
+  width: 67%;
+  height: 67%;
+}
+.attr .dice .die {
+  outline: 1px solid #fff7dc88;
+}
+.lossNote,
+.noDrop {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.16;
+  color: #ffe6a6;
+}
+.lossNote {
+  border-left: 2px solid #dea750;
+  padding-left: 7px;
+}
+.drawSource {
+  background: var(--grain), linear-gradient(104deg, #6a333a, #3e2444);
+  border-left: 3px solid #e4bd76;
+  padding: 8px 12px;
+  color: #fff0c5;
+  font-weight: bold;
+  font-size: 15px;
+}
+#history .lossNote {
+  display: none;
+}
+#trackerTile .adventureMat {
+  filter: none;
+}
+.adventureMat {
+  background: #2e1f2a;
+  isolation: isolate;
+}
+.adventureMat:before {
+  display: block;
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  background:
+    var(--grain),
+    linear-gradient(135deg, #211d3633, #3a2a330d),
+    var(--mat) center/100% 100%;
+  filter: saturate(0.48) brightness(0.91);
+  box-shadow: inset 0 0 2cqw #100f2490;
+}
+.adventureMat .trackStep.here {
+  cursor: help;
+}
+#mission {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  padding: 3px 10px 6px;
+  min-width: 0;
+}
+#mission:not(:has(#consulRail)) {
+  display: flex;
+}
+#mission .objective {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 400 15px/1.04 var(--display);
+  min-width: 0;
+}
+#consulRail {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+  border-top: 1px solid #e9c47d47;
+  padding-top: 4px;
+}
+#mission #consulRail button {
+  margin: 0;
+  line-height: 1;
+  padding: 0;
+  min-height: 0;
+  flex: none;
+  background: var(--grain), linear-gradient(115deg, #541832, #892639 60%, #4f1b30);
+  border: 1px solid #c18858;
+  box-shadow: 0 1px 2px #081024aa;
+}
+#mission #consulRail .bannerLabel {
+  padding: 7px 9px;
+  color: #ffe9ae;
+  font: 400 15px/1 var(--display);
+  text-transform: uppercase;
+}
+.enemyLine {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #bc9960 #161d37;
+  padding: 1px 3px 2px;
+}
+#mission #consulRail .troop {
+  width: clamp(33px, 3vw, 46px);
+  height: clamp(34px, 4.4vh, 48px);
+  position: relative;
+  border-radius: 10px 10px 6px 6px;
+  background: var(--grain), radial-gradient(ellipse at center, #cb6c55, #7b2841 68%);
+  overflow: visible;
+}
+.troop img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 1px 1px #160d25);
+}
+.troop b {
+  position: absolute;
+  bottom: -1px;
+  right: -3px;
+  font: 400 13px/1 var(--headline);
+  color: #fff1ba;
+  border: 1px solid #dbbb78;
+  border-radius: 6px 0 4px 0;
+  background: #471327;
+  padding: 1px 3px;
+}
+#consulRail .reserveOnly {
+  filter: saturate(0.48);
+  opacity: 0.68;
+}
+#mission #consulRail button:hover,
+#mission #consulRail button:focus-visible {
+  filter: brightness(1.24);
+  opacity: 1;
+  transform: none;
+  border-color: #ffe49b;
+}
+#mission #consulRail button.consulLoot {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  max-width: 20%;
+  padding: 2px 5px;
+  background: var(--grain), linear-gradient(112deg, #6a3333, #73383c 50%, #512032);
+  border-color: #ffd68d;
+  color: #ffe2a1;
+}
+.consulLoot img {
+  width: 31px;
+  height: 31px;
+  object-fit: contain;
+}
+.consulLoot span {
+  font: 400 14px/1 var(--display);
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.lootAward {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: center;
+}
+.lootAward .primary {
+  width: 100%;
+}
+.consulPerks .row {
+  width: 100%;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin: 4px 0;
+}
+@media (max-width: 1100px), (max-height: 760px) {
+  #mission {
+    padding: 1px 6px 3px;
+    gap: 1px;
+  }
+  #consulRail {
+    gap: 4px;
+    padding-top: 2px;
+  }
+  #mission #consulRail .bannerLabel {
+    padding: 6px 5px;
+    font-size: 13px;
+  }
+  #mission #consulRail .troop {
+    width: 31px;
+    height: 32px;
+  }
+  .enemyLine {
+    gap: 4px;
+  }
+  .consulLoot img {
+    width: 25px;
+    height: 25px;
+  }
+  .consulLoot span {
+    font-size: 12px;
+  }
+  .battleSheet > .split:first-child {
+    padding-block: 3px;
+  }
+}
+
+#fight.swift .cube,
+#fight.swift .rolls strong {
+  animation-duration: 0.39s;
+}
+#fight .lossNote,
+#fight .noDrop,
+.contest .lossNote {
+  font: 400 16px/1.16 var(--display);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.cubeBox.discard {
+  position: relative;
+  opacity: 0.78;
+  filter: none;
+}
+.cubeBox.discard .face {
+  filter: saturate(0.22);
+}
+.cubeBox.discard:after {
+  content: '';
+  position: absolute;
+  top: 48%;
+  left: -9%;
+  width: 118%;
+  height: 3px;
+  border-radius: 2px;
+  transform: rotate(-45deg);
+  background: #ffcb72;
+  box-shadow: 0 0 0 1px #46202d;
+}
+#peek > .cardRack {
+  flex-shrink: 0;
+}
+#side .turnTools .endTurn {
+  width: 100%;
+}
+.lossNote,
+.noDrop,
+.inkHead b,
+.drawSource {
+  text-wrap: balance;
+}
+.paperNote p {
+  text-wrap: pretty;
+}
+#side .ability:disabled {
+  cursor: help;
+}

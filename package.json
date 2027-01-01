@@ -1,0 +1,15 @@
+{
+  "name": "super-dungeon-explore-android",
+  "version": "0.9.26",
+  "private": true,
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"Source/*-audit.cjs\" \"Source/*-rules.cjs\"",
+    "test:phone": "node Source/check-clients.cjs",
+    "build:web": "node Source/build.cjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.4",
+    "playwright-core": "^1.55.0",
+    "three": "^0.170.0"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "Heroes": [
+    "emerald",
+    "quest",
+    "hunt",
+    "warden",
+    "fae",
+    "candy",
+    "jack",
+    "marie",
+    "brave",
+    "kunocandy",
+    "ninjacola",
+    "minstrel",
+    "shaman",
+    "twilight",
+    "wolfrider",
+    "tabby",
+    "snapjaw",
+    "chevalier",
+    "dragonblade",
+    "sharpclaw"
+  ],
+  "Fae Woods & Overgrown Castle": [
+    "fk",
+    "boris",
+    "trent",
+    "bramble",
+    "bill",
+    "frog",
+    "grobbit",
+    "hollow",
+    "sprout",
+    "kingsprout",
+    "mook",
+    "turnip",
+    "wisp",
+    "squirrel"
+  ],
+  "Stilt Town Zombies": [
+    "george",
+    "grabby",
+    "priestz",
+    "swamp",
+    "prowler",
+    "pudge"
+  ],
+  "Pets": [
+    "fuzzy",
+    "colonel",
+    "gruff",
+    "hilde",
+    "snorts",
+    "chompers"
+  ],
+  "Super Ninja Ambush!": [
+    "infiltrator",
+    "master",
+    "mystic",
+    "shrine",
+    "chunin",
+    "madoushi",
+    "kunoichi",
+    "yajiri",
+    "kaiken",
+    "oni",
+    "golem"
+  ],
+  "Jade clan": [
+    "chuninjade",
+    "kaikenjade",
+    "madoushijade",
+    "kunoichijade",
+    "yajirijade",
+    "onijade"
+  ],
+  "Rock Tops": [
+    "crush",
+    "roller",
+    "bomb",
+    "slow",
+    "slow2",
+    "shell"
+  ]
+}

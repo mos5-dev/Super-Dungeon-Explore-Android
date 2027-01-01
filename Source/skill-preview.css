@@ -1,0 +1,259 @@
+/* Keep cost, cancel and confirm visible even with crowded areas of effect. */
+#popup.skillPrompt[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(95vw, 530px);
+  max-height: 94dvh;
+  padding: clamp(12px, 2vw, 20px);
+  border-radius: 12px;
+  overflow: hidden;
+  color: #fff8e6;
+  --deep: #182043;
+  --wash: #41588c;
+}
+#popup.skillPrompt:has(.fireForecast) {
+  --deep: #471030;
+  --wash: #a83436;
+}
+#popup.skillPrompt > .title {
+  flex: none;
+  margin: 0;
+}
+#popup.skillPrompt .title h2 {
+  color: #ffe6a1;
+  font: 400 clamp(23px, 4vw, 31px)/1.08 var(--display);
+}
+#popup.skillPrompt > .stack {
+  min-height: 0;
+  gap: 12px;
+}
+#popup.skillPrompt .skillScroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #baa073 #17264a;
+  scrollbar-width: thin;
+  padding: 0 4px 1px;
+  outline-offset: -2px;
+}
+.skillOwner,
+.fireSummary,
+.skillCost {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.skillOwner img {
+  object-fit: contain;
+  width: 66px;
+  height: 68px;
+  filter: drop-shadow(0 4px 4px #080a22);
+}
+.skillOwner small,
+.fireRow small {
+  display: block;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  font: 400 15px/1.1 var(--display);
+  color: #ffdf86;
+}
+.skillOwner b {
+  display: block;
+  font: 400 24px/1.16 var(--headline);
+  margin-top: 3px;
+}
+#popup.skillPrompt p {
+  color: white;
+  font-size: 17px;
+  line-height: 1.32;
+  margin: 7px 0 0;
+}
+.skillIntro p b {
+  color: #ffe69b;
+}
+.skillIntro p b:first-child {
+  display: block;
+  margin: 0 0 3px;
+}
+.fireForecast {
+  margin-top: 12px;
+  background: #091630ab;
+  border: 1px solid #778bb674;
+  padding: 9px;
+  border-radius: 9px;
+}
+.fireSummary img {
+  width: 29px;
+  height: 29px;
+  object-fit: contain;
+}
+.fireSummary b {
+  color: #ffe4af;
+  font: 400 19px/1.08 var(--display);
+}
+#popup .fireForecast p {
+  font-size: 15px;
+  color: #f4f5ff;
+  margin: 5px 1px 9px;
+}
+.fireRow {
+  display: grid;
+  grid-template-columns: 35px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid #839aca42;
+  padding: 5px 0;
+}
+.fireRow img {
+  width: 100%;
+  height: 38px;
+  object-fit: contain;
+}
+.fireRow small {
+  font-size: 12px;
+  color: #b3d6ff;
+}
+.fireRow b {
+  display: block;
+  margin-top: 1px;
+  font: 400 17px/1.1 var(--display);
+  color: white;
+}
+.fireRow span {
+  font: 400 16px/1.1 var(--display);
+  color: #bcd6ec;
+  text-align: right;
+}
+.fireRow.burns span {
+  color: #ffba7e;
+}
+.skillFoot {
+  flex: none;
+  border-top: 1px solid #7890ba66;
+  padding-top: 10px;
+}
+.skillCost {
+  justify-content: space-between;
+  color: white;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.skillCost b {
+  color: #ffe39f;
+  font: 400 20px/1 var(--display);
+}
+.skillButtons {
+  display: grid;
+  grid-template-columns: minmax(85px, 1fr) minmax(0, 1.8fr);
+  gap: 10px;
+}
+#popup.skillPrompt .skillButtons button {
+  min-height: 46px;
+  white-space: normal;
+  font: 400 20px/1.06 var(--display);
+  padding: 9px 6px;
+  touch-action: manipulation;
+}
+@media (max-width: 500px) {
+  #popup.skillPrompt[open],
+  #popup.skillPrompt > .stack {
+    gap: 9px;
+  }
+  .skillOwner img {
+    width: 54px;
+    height: 54px;
+  }
+  .skillOwner b {
+    font-size: 21px;
+  }
+  #popup.skillPrompt p {
+    font-size: 16px;
+  }
+  .skillCost {
+    font-size: 15px;
+  }
+  .fireRow {
+    grid-template-columns: 29px 1fr auto;
+    gap: 6px;
+  }
+  .fireRow img {
+    height: 32px;
+  }
+  .fireRow b,
+  .fireRow span {
+    font-size: 15px;
+  }
+  .fireForecast {
+    padding: 8px;
+    margin-top: 9px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #popup.skillPrompt[open] {
+    width: min(96vw, 820px);
+    max-height: 96dvh;
+    gap: 6px;
+    padding: 8px 12px;
+  }
+  #popup.skillPrompt > .stack {
+    gap: 6px;
+  }
+  #popup.skillPrompt .title h2 {
+    font-size: 22px;
+  }
+  #popup.skillPrompt .skillScroll:has(.fireForecast) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+    gap: 12px;
+    align-items: start;
+  }
+  .skillOwner img {
+    height: 46px;
+    width: 46px;
+  }
+  .skillOwner b {
+    font-size: 20px;
+  }
+  .skillOwner small {
+    font-size: 13px;
+  }
+  #popup.skillPrompt p {
+    font-size: 15px;
+    line-height: 1.22;
+  }
+  .fireForecast {
+    margin: 0;
+    padding: 6px 9px;
+  }
+  .fireRow {
+    padding: 4px 0;
+    grid-template-columns: 30px 1fr auto;
+  }
+  .fireRow img {
+    height: 31px;
+  }
+  .fireRow b,
+  .fireRow span {
+    font-size: 15px;
+  }
+  .skillFoot {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+    align-items: center;
+    padding-top: 7px;
+  }
+  .skillCost {
+    flex-direction: column;
+    align-items: start;
+    margin: 0;
+    font-size: 14px;
+    gap: 2px;
+  }
+  #popup.skillPrompt .skillButtons button {
+    font-size: 18px;
+    min-height: 40px;
+  }
+}

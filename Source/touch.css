@@ -1,0 +1,1502 @@
+/* Difficulty is set before choosing an adventure and carried into the save. */
+#difficulty {
+  position: relative;
+  background: var(--grain), linear-gradient(110deg, #132548ee, #132543de);
+  border: 1px solid #c19d65;
+  box-shadow:
+    inset 0 0 0 2px #10152c,
+    0 3px 9px #080f20aa;
+  border-radius: 10px;
+  align-self: center;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 10px 16px;
+  width: min(810px, 100%);
+  flex: none;
+}
+.aiCaption {
+  font: 400 21px/1 var(--display);
+  text-transform: uppercase;
+  color: #ffe198;
+}
+#difficulty [role='group'] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+#difficulty button {
+  padding: 9px;
+  font: 400 20px/1 var(--headline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #ecedfa;
+  border: 1px solid #98b3ca;
+  background: linear-gradient(#21456b, #152845);
+}
+#difficulty i {
+  font: normal 11px serif;
+  letter-spacing: 1px;
+  color: #e9cd89;
+}
+#difficulty button[aria-pressed='true'] {
+  color: #3c2030;
+  text-shadow: none;
+  background: var(--grain), linear-gradient(#ffe89d, #ffbf4d);
+  border-color: #ffefbe;
+  box-shadow:
+    inset 0 0 0 2px #c68d43,
+    0 1px 7px #ffb32655;
+}
+#difficulty button[aria-pressed='true'] i {
+  color: #883d36;
+}
+#difficulty p {
+  grid-column: 1/-1;
+  text-align: center;
+  font: 400 17px/1.2 var(--display);
+  margin: 0;
+  color: #ecdfc7;
+}
+.adventures.solo > .stack {
+  gap: 1.5vh;
+}
+.solo .modes .mode {
+  min-height: 280px;
+}
+.solo .mode .modeLogo {
+  height: clamp(76px, 16vh, 192px);
+}
+.solo .mode .modeCast {
+  height: clamp(100px, 24vh, 320px);
+}
+.aiLabel {
+  color: #acd8ed;
+  font-size: 0.9em;
+  border-right: 1px solid #a18060;
+  padding-right: 9px;
+}
+#mission #consulRail .emptyPerk {
+  padding: 7px 9px;
+  color: #f1dabc;
+  background: #101c2c;
+  border: 1px dashed #c2a57e;
+  font: 400 15px/1 var(--display);
+}
+.enemyGearEmpty {
+  font-size: 16px;
+  margin: 5px 0;
+  color: #f5d4a3;
+  text-align: center;
+}
+.enemyGear button {
+  width: 100%;
+  margin-top: 5px;
+  text-align: left;
+}
+.activateSheet .activateChoice {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #162846;
+  padding-block: 6px;
+}
+.tag.harm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff3db;
+  background: linear-gradient(110deg, #731a36, #a12e34);
+  padding: 3px 10px 3px 3px;
+  font: 400 17px/1.1 var(--display);
+}
+.tag.harm img {
+  width: 30px;
+  height: 30px;
+  vertical-align: middle;
+}
+.sheetTop,
+.phoneTools {
+  display: none;
+}
+@media (max-height: 755px) {
+  dialog.adventures.solo {
+    padding: 14px 3vw;
+    gap: 1vh;
+  }
+  .solo .mode strong {
+    font-size: 23px;
+  }
+  .solo .mode .modeLogo {
+    height: 13vh;
+  }
+  .solo .mode .modeCast {
+    height: 21vh;
+  }
+  .solo .mode {
+    gap: 0.7vh;
+  }
+  .solo .mode span {
+    font-size: 17px;
+  }
+  .solo .mode small {
+    font-size: 14px;
+  }
+  .solo #difficulty {
+    padding: 7px 12px;
+  }
+}
+/* Touch screens share the same board coordinates with a collapsible hand. */
+.phone {
+  background: #0e1830;
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+.phone body {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  font-size: 16px;
+}
+.phone * {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+.phone img,
+.phone button,
+.phone [data-help],
+.phone canvas {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.phone button,
+.phone select {
+  font-size: 16px;
+  touch-action: manipulation;
+  min-height: 38px;
+  padding: 7px 10px;
+  max-width: 100%;
+}
+.phone button:hover:enabled,
+.phone button:active {
+  transform: none;
+}
+.phone button:active:enabled {
+  filter: brightness(1.13);
+}
+.phone select,
+.phone input {
+  max-width: 100%;
+  font-size: 16px;
+}
+.phone main,
+.phone main:has(#side > .stack .bayW, #side > .stack .bayA) {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) clamp(193px, 31dvh, 315px);
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.phone #stage {
+  grid-area: 1/1;
+  display: grid;
+  min-height: 0;
+  height: auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+.phone #hud {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 9px;
+  padding: 3px 9px;
+  height: 47px;
+  min-height: 47px;
+}
+.phone #hud .round {
+  display: flex;
+  flex: none;
+  padding: 0;
+  margin: 0;
+}
+.phone #hud .round strong {
+  width: 28px;
+  height: 28px;
+  font-size: 19px;
+}
+.phone #hud .tally {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  max-width: none;
+}
+.phone #hud .counter {
+  display: grid;
+  grid-template-columns: 38px 1fr 44px;
+  font: 400 13px/1.1 var(--display);
+  gap: 5px;
+}
+.phone #hud .counter i {
+  height: 8px;
+}
+.phone #hud .counter b {
+  font-size: 13px;
+}
+.phone #hud :is(.round small, .deckSeal, .toolbox) {
+  display: none;
+}
+.phone .phoneTools {
+  display: block;
+  padding: 4px 9px;
+  font-size: 15px;
+}
+.phone #mission {
+  min-height: 0;
+  gap: 1px;
+  display: flex;
+  flex-wrap: nowrap;
+  padding: 3px 6px;
+  justify-content: space-between;
+}
+.phone #mission:has(#consulRail) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 1px;
+}
+.phone #mission .objective,
+.phone #mission {
+  font-size: 13px;
+  line-height: 1;
+}
+.phone #mission .objective button {
+  min-height: 23px;
+  padding: 2px 4px;
+}
+.phone #consulRail {
+  padding-top: 0;
+  gap: 3px;
+}
+.phone .enemyLine {
+  gap: 6px;
+  scrollbar-width: none;
+  padding: 2px 3px 3px;
+  touch-action: pan-x;
+}
+.phone #mission #consulRail button.emptyPerk {
+  font-size: 13px;
+  padding: 8px 4px;
+}
+.phone #mission #consulRail button.consulLoot {
+  padding: 2px;
+  min-height: 32px;
+}
+.phone .consulLoot img {
+  width: 21px;
+  height: 21px;
+}
+.phone #mission #consulRail .bannerLabel {
+  font-size: 12px;
+  padding: 9px 5px;
+}
+.phone #mission #consulRail .troop {
+  height: 33px;
+  width: 36px;
+}
+.phone #camera {
+  grid-area: 3/1;
+  gap: 3px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  padding: 1px 4px;
+}
+.phone #camera .group {
+  gap: 3px;
+}
+.phone #camera .group button {
+  min-height: 32px;
+  font: 400 15px/1 var(--display);
+  min-width: 30px;
+  padding: 4px 6px;
+}
+.phone #camera .group [data-do='follow'] {
+  display: none;
+}
+.phone #rail:not([hidden]) {
+  display: flex;
+  grid-area: 4/1;
+  gap: 5px;
+  padding: 4px 7px 0;
+}
+.phone #rail .portrait {
+  height: 56px;
+  min-height: 0;
+  max-width: 138px;
+  overflow: visible;
+  padding: 0 1px 2px;
+  border-radius: 14px 14px 0 0;
+}
+.phone #rail .portrait img {
+  height: 35px;
+  max-width: 100%;
+  max-height: none;
+  object-fit: contain;
+}
+.phone #rail .portrait b {
+  font: 400 12px/1 var(--display);
+  min-height: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.phone #rail:has(.portrait:nth-child(4)) b {
+  font-size: 11px;
+  white-space: normal;
+  min-height: 21px;
+}
+.phone #rail:has(.portrait:nth-child(4)) img {
+  height: 29px;
+}
+.phone #rail .portrait.current:after {
+  width: 8px;
+  height: 8px;
+}
+.phone #rail .portrait.current,
+.phone #rail .portrait.pinned,
+.phone #rail .portrait:hover {
+  transform: none;
+}
+.phone #board {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  grid-area: 2/1;
+}
+.phone #side,
+.phone #side:has(.turnTools) {
+  grid-area: 2/1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: auto;
+  min-width: 0;
+  overflow: hidden;
+  flex-wrap: nowrap;
+  padding: 0 7px 3px;
+  gap: 3px;
+  z-index: 6;
+  border: 0;
+  border-top: 2px ridge #edc682;
+  box-shadow: none;
+}
+.phone #side > .stack,
+.phone #side:has(.turnTools) > .stack {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  gap: 6px;
+  padding: 3px 5px 15px;
+}
+.phone #side .sheetTop {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  border-bottom: 1px solid #ac825c;
+  padding: 0 1px;
+}
+.phone .sheetTop > span {
+  flex: 1;
+  min-width: 0;
+  color: #ffe6a3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 400 15px/1.15 var(--display);
+}
+.phone .sheetTop button {
+  min-height: 34px;
+  padding: 3px 8px;
+  font: 400 15px/1 var(--display);
+}
+.phone #sheetToggle {
+  background: none;
+  border: none;
+  color: #b3e9ff;
+  box-shadow: none;
+}
+.phone #side.spread {
+  grid-area: 1/1/3/2;
+  padding: 3px 12px;
+}
+.phone #side .turnTools {
+  display: flex;
+  gap: 4px;
+  flex: none;
+  padding: 0;
+  margin: 0 3px;
+}
+.phone #side .turnTools button.endTurn {
+  min-height: 37px;
+  padding: 5px 8px;
+}
+.phone #side #peek {
+  padding: 9px;
+  top: 0;
+  gap: 6px;
+}
+.phone #side #peek .peekTitle {
+  position: sticky;
+  top: -3px;
+  background: #16274a;
+  padding: 2px 5px;
+  gap: 4px;
+  z-index: 4;
+  order: -2;
+}
+.phone #peek .peekTitle b {
+  font: 400 16px/1.05 var(--display);
+  color: var(--gold);
+}
+.phone #peek .peekTitle button {
+  flex: none;
+  font: 400 15px var(--display);
+  padding: 4px;
+  min-height: 36px;
+}
+.phone #side #peek > .primary {
+  order: -1;
+}
+.phone #side:has(#peek):not(.spread) #peek {
+  padding-top: 3px;
+}
+.phone #side:has(#peek) .turnTools {
+  display: none;
+}
+.phone #side:not(.spread) :is(.firstLook, .doorExample) {
+  display: none;
+}
+.phone #side:not(.spread) .stack > .lettering {
+  display: none;
+}
+.phone #side:not(.spread) .stack > .centerText {
+  padding: 0;
+  margin: 0;
+  line-height: 1.15;
+}
+.phone #side:not(.spread) .stack > .person {
+  min-height: 44px;
+  padding: 4px 8px;
+}
+.phone #side:not(.spread) .stack > .person img {
+  width: 34px;
+  height: 34px;
+}
+.phone #side:not(.spread) .stack > .cardRack {
+  display: block;
+  max-width: none;
+}
+.phone #side:not(.spread) .stack > .cardRack .bay,
+.phone #side:not(.spread) .stack > .cardRack .mount {
+  display: none;
+}
+.phone #side:not(.spread) .stack > .cardRack .framed {
+  margin: 0;
+  padding: 0;
+}
+.phone #side:not(.spread) .stack > .cardRack .statCard {
+  margin: 0;
+  max-width: none;
+  width: 100%;
+  border-width: 1px;
+}
+.phone #side:not(.spread) .stack > .cardRack .illustration {
+  min-height: 72px;
+  height: 72px;
+}
+.phone #side:not(.spread) .stack > .cardRack .attributes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 62%;
+  gap: 3px;
+}
+.phone #side:not(.spread) .stack > .cardRack .attr {
+  font-size: 11px;
+  padding: 1px 3px;
+  min-height: 21px;
+}
+.phone #side:not(.spread) .stack > .cardRack .attr .die {
+  height: 12px;
+  width: 12px;
+}
+.phone #side:not(.spread) .stack > .cardRack .vitals {
+  right: 3%;
+  bottom: 0;
+}
+.phone #side:not(.spread) .stack > .cardRack .illustration img {
+  width: 32%;
+  object-fit: contain;
+}
+.phone #side:not(.spread) .stack > .cardRack .countIcon {
+  width: 23px;
+  height: 23px;
+  font-size: 14px;
+}
+.phone #side .cardRack .ability {
+  font-size: 16px;
+  min-height: 39px;
+  padding: 5px 7px;
+}
+.phone #side .cardRack .ability span {
+  font-size: 14px;
+}
+.phone #side:not(.spread).usingCard .stack > .cardRack :is(.illustration, .traits, .cardName) {
+  display: none;
+}
+.phone #side:not(.spread).usingCard .stack > .cardRack .statCard:not(:has(.backRules)) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.phone #side:not(.spread).usingCard .stack > .cardRack .ability {
+  font-size: 15px;
+  display: flex;
+  justify-content: start;
+  gap: 5px;
+  text-align: left;
+  min-width: 0;
+  white-space: normal;
+}
+.phone #side:not(.spread).usingCard .stack > .cardRack .ability i {
+  width: 23px;
+  height: 23px;
+  font-size: 15px;
+  flex: none;
+}
+.phone #side:not(.spread).usingCard .stack > .cardRack .ability span {
+  display: none;
+}
+.phone #side:not(.spread).usingCard .stack > .split:first-child {
+  order: 4;
+}
+.phone #side:not(.spread).usingCard .stack > [data-do='action open'] {
+  order: -2;
+}
+.phone #side:not(.spread).usingCard .stack > .tiny {
+  font-size: 14px;
+}
+.phone #side .smallReward {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--slip);
+  color: #29152b;
+  border-radius: 5px;
+  padding: 5px 9px;
+}
+.phone #side .smallReward .avatar {
+  width: 35px;
+  height: 35px;
+}
+.phone #side .attacker .avatar {
+  height: 36px;
+  width: 36px;
+}
+.phone #side .attacker .dice img {
+  width: 20px;
+  height: 20px;
+}
+.phone #side .attacker {
+  min-height: 35px;
+  gap: 4px;
+}
+.phone #won {
+  padding: 5px;
+  overflow: auto;
+}
+.phone #won .award {
+  width: min(94%, 270px);
+  padding: 0;
+}
+.phone #won .gearPicture .miniArt {
+  height: min(15dvh, 106px);
+  object-fit: contain;
+}
+.phone #won .equipmentTitle b {
+  font-size: 23px;
+}
+.phone #won .equipmentCard p {
+  font-size: 15px;
+  padding: 8px;
+}
+.phone #popup {
+  padding: 12px;
+  max-height: 96dvh;
+  max-width: 96vw;
+  border-radius: 10px;
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+.phone #popup > .title {
+  padding: 6px 7px;
+  margin-bottom: 9px;
+  gap: 5px;
+}
+.phone #popup .title h2 {
+  font-size: 21px;
+}
+.phone #popup .title h2:before {
+  display: none;
+}
+.phone #popup .title button {
+  min-height: 34px;
+  flex: none;
+}
+.phone #popup .stack {
+  gap: 9px;
+}
+.phone #popup .stack > * {
+  min-width: 0;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+.phone #popup.home {
+  width: 100%;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background-position:
+    center,
+    70% top;
+  background-size:
+    cover,
+    auto 78%;
+  background-repeat: no-repeat;
+  background-color: #08152c;
+}
+.phone.sideways #popup.home {
+  background-size: cover, cover;
+  background-position:
+    center,
+    60% 33%;
+}
+.phone .home > .stack {
+  margin: auto;
+  width: min(460px, 92vw);
+  min-height: 100%;
+  justify-content: flex-end;
+  gap: 13px;
+  padding: 18px 0 max(28px, 6dvh);
+}
+.phone .home .intro h1 {
+  font-size: clamp(28px, 5dvh, 53px);
+  margin: 11px auto 20px;
+}
+.phone .home .intro p {
+  font-size: 19px;
+}
+.phone .home .banners {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.phone .home .banner {
+  gap: 5px;
+  padding: 8px 4px;
+}
+.phone .home .banner img {
+  height: clamp(76px, 15dvh, 150px);
+  object-fit: contain;
+}
+.phone .home .banner b {
+  font-size: 22px;
+}
+.phone .home .banner span {
+  font-size: 14px;
+  line-height: 1;
+}
+.phone .home .buttons {
+  display: flex;
+  flex-wrap: wrap;
+}
+.phone .home .buttons button {
+  flex: 1;
+  font-size: 15px;
+}
+.phone #popup.adventures {
+  padding: 12px;
+  height: 96dvh;
+}
+.phone #popup.adventures > .title {
+  padding: 4px 30px 5px 0;
+}
+.phone #popup.adventures h2 {
+  font-size: clamp(19px, 5.7vw, 29px);
+  transform: none;
+}
+.phone #difficulty {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  padding: 8px 9px;
+  gap: 6px;
+}
+.phone #difficulty .aiCaption {
+  text-align: center;
+  font-size: 16px;
+}
+.phone #difficulty button {
+  gap: 4px;
+  font-size: 16px;
+  padding-inline: 3px;
+}
+.phone #difficulty i {
+  font-size: 8px;
+}
+.phone #difficulty p {
+  font-size: 15px;
+  min-height: 35px;
+}
+.phone .modes {
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(3, minmax(115px, 1fr));
+  gap: 10px;
+  padding: 2px;
+  flex: 1;
+  min-height: 370px;
+}
+.phone .modes .mode {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  grid-template-rows: 1fr auto 1fr;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 7px;
+  min-height: 0;
+  border-radius: 12px;
+  text-align: left;
+}
+.phone .modes .mode:after {
+  display: none;
+}
+.phone .mode .modeLogo {
+  display: none;
+}
+.phone .modes .mode .modeCast {
+  grid-area: 1/1/4/2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.phone .mode strong {
+  align-self: end;
+  font-size: 19px;
+}
+.phone .mode span {
+  font-size: 15px;
+}
+.phone .mode small {
+  align-self: start;
+  font-size: 13px;
+}
+.phone .mode strong:before {
+  display: block;
+  color: #ffdb78;
+  font: 400 17px var(--display);
+  margin-bottom: 2px;
+}
+.phone .mode2 strong:before {
+  content: '8-BIT';
+}
+.phone .mode3 strong:before {
+  content: '16-BIT';
+}
+.phone .mode5 strong:before {
+  content: 'SUPER!';
+}
+.phone .startButtons button {
+  font-size: 15px;
+  padding: 7px;
+}
+.phone .draft {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.phone .draft .eyebrow {
+  display: none;
+}
+.phone .draft p {
+  font-size: 15px;
+  line-height: 1.18;
+  margin: 3px 0 6px;
+}
+.phone .draft > div:first-child {
+  width: 100%;
+}
+.phone .stock {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.phone .stock button {
+  padding: 2px;
+  min-width: 0;
+}
+.phone .stock img {
+  height: 52px;
+  width: 100%;
+  object-fit: contain;
+}
+.phone .stock small {
+  font-size: 10px;
+}
+.phone .draftGrid {
+  width: min(100%, calc(36dvh * var(--w) / var(--h)));
+}
+.phone .socket button {
+  min-height: 0;
+  padding: 0;
+}
+.phone .socket b {
+  font-size: 11px;
+}
+.phone .draft + .split {
+  gap: 5px;
+}
+.phone .draft + .split .row {
+  width: 100%;
+  gap: 6px;
+}
+.phone .draft + .split button {
+  flex: 1;
+  font-size: 15px;
+  white-space: normal;
+}
+.phone .trackGrid,
+.phone .recipeGrid,
+.phone .tileGrid {
+  grid-template-columns: 1fr;
+}
+.phone .adventureMat button {
+  min-height: 0;
+  font-size: 2.6cqw;
+  padding: 0 1cqw 1cqw;
+}
+.phone .lootAward {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.phone .lootAward .equipmentCard {
+  max-width: 280px;
+  margin: auto;
+}
+.phone .reviewStrike .showdown {
+  grid-template-columns: minmax(0, 1fr) 27px minmax(0, 1fr);
+  gap: 4px;
+}
+.phone .strikeFace {
+  padding: 5px;
+  min-width: 0;
+}
+.phone .strikeFace img {
+  height: 90px;
+  width: 100%;
+  object-fit: contain;
+}
+.phone .strikeFace h3 {
+  font-size: 18px;
+}
+.phone .reviewStrike .showdown > strong {
+  font-size: 19px;
+}
+.phone #fight .battleSheet {
+  width: 96vw;
+  max-height: 96dvh;
+  padding: 9px;
+  gap: 7px;
+}
+.phone #fightFilm {
+  height: 21dvh;
+}
+.phone .battleSheet > .split h2 {
+  font-size: 19px;
+}
+.phone .battleSheet .combatRolls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 5px;
+  min-height: 0;
+}
+.phone .combatRolls h3 {
+  font-size: 16px;
+}
+.phone .combatRolls section {
+  padding: 6px;
+  gap: 4px;
+}
+.phone .combatRolls .row {
+  gap: 5px;
+}
+.phone .combatRolls .avatar {
+  width: 31px;
+  height: 31px;
+}
+.phone .combatRolls .cubeBox {
+  width: 30px;
+  height: 30px;
+  --d: 15px;
+}
+.phone .combatRolls .sources {
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.phone .combatRolls .rolls {
+  gap: 4px;
+}
+.phone .combatRolls .rolls strong {
+  font-size: 20px;
+}
+.phone #verdict {
+  font-size: 14px;
+}
+.phone #verdict strong {
+  display: block;
+  font-size: 18px;
+}
+.phone .combatFoot button {
+  min-width: 90px;
+}
+.phone #guideTip {
+  max-width: min(88vw, 315px);
+  font-size: 14px;
+}
+.phone .paperNote p + p {
+  margin-top: 4px;
+  padding-top: 4px;
+}
+.phone .trackGrid .milestones,
+.phone #popup > .stack .panel {
+  min-width: 0;
+}
+.phone.sideways main,
+.phone.sideways main:has(#side > .stack .bayW, #side > .stack .bayA) {
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 34vw, 350px);
+  grid-template-rows: minmax(0, 1fr);
+}
+.phone.sideways #side,
+.phone.sideways #side:has(.turnTools) {
+  grid-area: 1/2;
+  padding: 3px 5px;
+  min-height: 0;
+  border-top: 0;
+  border-left: 1px solid #9c7a45;
+}
+.phone.sideways #side.spread {
+  grid-area: 1/1/2/3;
+  position: absolute;
+  inset: 0;
+}
+.phone.sideways #side.spread > .stack {
+  width: min(100%, 520px);
+  margin: auto;
+}
+.phone.sideways #hud {
+  height: 37px;
+  min-height: 37px;
+}
+.phone.sideways #hud .phoneTools {
+  min-height: 30px;
+}
+.phone.sideways #mission .objective {
+  display: none;
+}
+.phone.sideways #rail .portrait {
+  height: 40px;
+}
+.phone.sideways #rail .portrait img {
+  height: 34px;
+}
+.phone.sideways #rail .portrait b {
+  display: none;
+}
+.phone.sideways #side.usingCard .sheetTop > span > b {
+  display: block;
+  font-size: 13px;
+}
+.phone.sideways #side.usingCard .sheetTop > span {
+  font-size: 14px;
+  line-height: 1.1;
+}
+.phone.sideways #side.usingCard .sheetTop > span:has(b) {
+  white-space: normal;
+}
+.phone.sideways .modes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: 1fr;
+  min-height: 116px;
+}
+.phone.sideways .modes .mode {
+  display: flex;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+}
+.phone.sideways .mode :is(strong, small) {
+  align-self: center;
+}
+.phone.sideways .mode .modeCast,
+.phone.sideways .modes .mode .modeCast {
+  display: none;
+}
+.phone.sideways #difficulty {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 12px;
+}
+.phone.sideways #difficulty p {
+  min-height: 0;
+}
+.phone.sideways #popup.adventures {
+  padding: 7px 12px;
+  gap: 3px;
+}
+.phone.sideways .home > .stack {
+  width: 88%;
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  padding: 14px 0;
+}
+.phone.sideways .home .buttons {
+  grid-column: 1/-1;
+}
+.phone.sideways .draft {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.phone.sideways .stock img {
+  height: 39px;
+}
+.phone.sideways .draftGrid {
+  width: min(100%, calc(52dvh * var(--w) / var(--h)));
+}
+.phone.sideways .draft + .split .row {
+  width: 60%;
+}
+.phone.sideways #won .gearPicture {
+  display: none;
+}
+.phone.sideways .battleSheet #fightFilm {
+  min-height: 105px;
+}
+
+/* Keep both combatants readable and leave space for dice in a short viewport. */
+.phone .reviewStrike .showdown > strong {
+  position: static;
+  align-self: center;
+  justify-self: center;
+}
+.phone .strikeFace h3 {
+  text-align: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.phone .strikeFace .sources {
+  display: flex;
+  flex-wrap: wrap;
+}
+.phone.sideways #fight .battleSheet {
+  display: grid;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  grid-template-areas: 'title title' 'film rolls' 'verdict rolls' 'foot foot';
+  grid-template-rows: auto minmax(80px, 1fr) auto auto;
+  height: 96dvh;
+  gap: 6px;
+}
+.phone.sideways .battleSheet > .split {
+  grid-area: title;
+}
+.phone.sideways .battleSheet #fightFilm {
+  grid-area: film;
+  min-height: 0;
+  height: 100%;
+}
+.phone.sideways .battleSheet .combatRolls {
+  grid-area: rolls;
+}
+.phone.sideways .battleSheet .combatRolls section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.phone.sideways .battleSheet #verdict {
+  grid-area: verdict;
+  padding: 4px 6px;
+}
+.phone.sideways .battleSheet #verdict strong {
+  font-size: 16px;
+}
+.phone.sideways .battleSheet .combatFoot {
+  grid-area: foot;
+}
+.phone.sideways .battleSheet .combatFoot button {
+  min-height: 36px;
+  padding: 4px 10px;
+}
+.phone.sideways .battleSheet .combatRolls .rolls {
+  flex-wrap: wrap;
+}
+
+.backGuide p {
+  padding: 8px 4px;
+  margin: 0;
+  line-height: 1.3;
+}
+.backGuide b {
+  display: block;
+  color: #ffda89;
+  font: 400 20px var(--display);
+  margin-bottom: 3px;
+}
+.backNote {
+  font: 400 15px var(--display);
+  color: #d4ddec;
+}
+.phone .sheetTop button,
+.phone #camera button {
+  touch-action: manipulation;
+}
+.phone body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Round markers stay legible while inspecting equipment and choosing a defender. */
+#rail .portrait .turnMark,
+#consulRail .troop .turnMark {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  left: 5%;
+  top: 8%;
+  width: clamp(18px, 2vw, 25px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #fff;
+  border: 1.5px solid #ebeff7;
+  background: #293447;
+  box-shadow:
+    0 1px 3px #020715de,
+    0 0 0 1px #10182b;
+}
+.turnMark svg {
+  display: block;
+  width: 95%;
+  height: 95%;
+}
+#rail .portrait.acting .turnMark,
+#consulRail .troop.acting .turnMark {
+  color: #4d2409;
+  background: #ffcf59;
+  border-color: #fff2b0;
+}
+#mission #consulRail .troop.acting {
+  border: 2px solid #ffd05d;
+  box-shadow: inset 0 0 5px #ffd050;
+}
+#rail .portrait.fallen .turnMark {
+  background: #511d2d;
+  border-color: #eeadb1;
+}
+#rail .portrait:is(.spent, .fallen),
+#mission #consulRail button.troop.spent {
+  background: var(--grain), radial-gradient(ellipse at center top, #606875, #242b36 85%);
+  border-color: #969eab;
+}
+#rail .portrait:is(.spent, .fallen) img,
+#mission #consulRail .troop.spent img,
+.person.spent > img {
+  filter: grayscale(1) brightness(0.87) drop-shadow(0 2px 2px #050814aa);
+}
+#rail .portrait.spent b,
+#mission #consulRail .troop.spent b {
+  color: #eef1f5;
+  background: #262b33;
+  border-color: #a2aab5;
+}
+#rail .portrait.fallen img {
+  filter: grayscale(1) brightness(0.46);
+}
+#rail .portrait.fallen b {
+  color: #e2bcc3;
+}
+#rail .portrait:is(.spent, .fallen):is(.pinned, :focus-visible, .current, :hover) {
+  border-color: #ffe196;
+}
+#rail .portrait.acting:after {
+  display: none;
+}
+#consulRail .troop .turnMark {
+  top: -2px;
+  left: -2px;
+  width: 15px;
+  border-width: 1px;
+}
+#consulRail .troop.spent b {
+  font-size: 12px;
+}
+.person.spent em {
+  color: #d1d8e1;
+}
+.person.acting em {
+  color: #ffdb79;
+}
+.phone #rail .portrait .turnMark {
+  width: 17px;
+  top: 2px;
+  left: 3px;
+}
+.phone #rail:has(.portrait:nth-child(4)) .turnMark {
+  width: 14px;
+  left: 1px;
+  top: 1px;
+}
+@media (max-width: 359px) {
+  .phone #rail:has(.portrait:nth-child(4)) .turnMark {
+    width: 13px;
+    left: 0;
+  }
+}
+
+/* Round-start prompt, fixed spawners, and roll audit. */
+.charmLink {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 7px;
+  background: linear-gradient(125deg, #182343, #214c78);
+  border: 1px solid #84d7f3;
+}
+.charmLink img,
+.charmIntro img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.charmLink span {
+  color: #a6f3ff;
+  margin-left: auto;
+}
+.charmBody {
+  display: grid;
+  gap: 12px;
+  max-width: 455px;
+  margin: auto;
+}
+.charmBody p,
+.charmBody h3 {
+  margin: 0;
+  line-height: 1.4;
+}
+.charmIntro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #101c38;
+  border: 1px solid #457a9f;
+  border-radius: 10px;
+  padding: 13px;
+  color: #f5f6ff;
+}
+.charmIntro small,
+.charmIntro p {
+  color: #daeafa;
+}
+.charmIntro img {
+  width: 24%;
+  height: auto;
+  max-height: 100px;
+  filter: drop-shadow(0 3px 4px #040912);
+}
+.charmIntro h3,
+.charmIntro .gold {
+  color: #ffe092;
+}
+.charmBody button {
+  min-height: 44px;
+}
+.charmBody .charmCost,
+.spawnInfo {
+  padding: 9px 11px;
+  background: #30223b;
+  border-left: 3px solid #ffc76b;
+  color: #ffdfad;
+}
+.mobBonus,
+.matchup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  padding: 2px 6px;
+  background: #153762;
+  border: 1px solid #5385bd;
+  border-radius: 6px;
+  color: #c0eaff;
+}
+.shotPath {
+  margin-top: 8px;
+}
+.shotPath svg {
+  display: block;
+  width: 100%;
+  max-width: 330px;
+  max-height: 190px;
+  margin: 9px auto;
+}
+.shotPath summary {
+  color: #9bdff3;
+  font-weight: bold;
+  cursor: pointer;
+}
+.shotPath small {
+  display: block;
+  text-align: center;
+}
+.shotPath small b:first-child {
+  color: #78cdff;
+}
+.shotPath small b:nth-child(2) {
+  color: #ff99ae;
+}
+
+/* Reward actions need contrast even when nested in a paper panel. */
+#side .rewardHero,
+#side .rewardHero .supplyHead {
+  background: #102346;
+  color: #fff;
+  box-shadow: none;
+  border-color: #557aaa;
+}
+#side .rewardHero :is(b, span, p, h3) {
+  color: #fff;
+  text-shadow: none;
+}
+#side .rewardHero button,
+#side
+  button:is(
+    [data-do^='drop heal '],
+    [data-do^='drop clear '],
+    [data-do^='drop potion '],
+    [data-do^='multiHeal ']
+  ) {
+  color: #fff;
+  background: linear-gradient(#295392, #193461);
+  border: 1px solid #81a8e0;
+  text-shadow: 0 1px 1px #071632;
+  font-weight: 700;
+  min-height: 40px;
+}
+#side .rewardHero button:is(:hover, :focus-visible) {
+  background: #285492;
+  border-color: #ffe5a5;
+}
+#side .rewardHero .primary {
+  border: 2px solid #ffcf62;
+}
+
+#rail .portrait .counterIcons {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  pointer-events: none;
+}
+.rewardHero button .counterIcon {
+  display: inline-block;
+  width: clamp(16px, 2vw, 26px);
+  height: auto;
+  border-radius: 3px;
+  border: 1px solid #f9d993;
+  filter: none;
+  vertical-align: middle;
+}
+#side .tag.harm,
+.tag.harm {
+  min-height: 36px;
+  font-size: 15px;
+  line-height: 1.1;
+  vertical-align: middle;
+  margin: 1px 3px 1px 0;
+}
+.tag.harm img,
+.conditionKey img {
+  border-radius: 4px;
+}
+.conditionKey .row {
+  padding: 5px;
+  display: grid;
+  grid-template-columns: 42px minmax(82px, auto) 1fr;
+  align-items: center;
+}
+.conditionKey .row img {
+  width: 40px;
+  height: auto;
+}
+.phone #side.usingCard .stack > div:has(> .tag.harm) {
+  order: -1;
+  display: flex;
+  flex-wrap: wrap;
+}
+/* The turn panel is an action list. Expand owns the full character sheet. */
+#side .heroActions {
+  display:grid;
+  container-type:inline-size;
+  overflow:hidden;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  background:#f6e0b5;
+  border:2px solid #19162c;
+  border-radius:10px;
+  flex:none;
+  width:100%;
+}
+#side .heroActions .ability {
+  padding:7px;
+  font-size:16px;
+  min-height:44px;
+  min-width:0;
+  white-space:normal;
+  gap:6px;
+  justify-content:flex-start;
+  text-shadow:none;
+}
+#side .heroActions .ability i {flex:none;width:23px;height:23px;font-size:15px}
+#side .heroActions .ability b {overflow-wrap:anywhere;line-height:1.1}
+#side .heroActions .ability span {display:none}
+#side .heroActions .ability:nth-child(odd):last-child {grid-column:1/-1}
+#side .heroActions .granted {font-size:13px;display:block;color:inherit}
+#peek .peekTitle b {font-family:var(--display);color:var(--gold)}

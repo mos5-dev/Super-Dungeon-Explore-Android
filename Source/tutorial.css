@@ -1,0 +1,406 @@
+#popup.home .editionLine {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#popup.home .editionLine button.learnButton {
+  border: 1px solid #ffdc84;
+  color: #281832;
+  background: linear-gradient(#ffedac, #e89c37);
+  min-height: 42px;
+  padding: 7px 19px;
+  font: 400 20px/1 var(--display);
+}
+@media (max-width: 500px) {
+  #popup.home .editionLine {
+    gap: 6px;
+  }
+  #popup.home .editionLine button {
+    padding: 6px 10px;
+    font-size: 16px;
+    gap: 5px;
+  }
+  #popup.home .editionLine small {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
+html body.inCourse {
+  display: grid !important;
+  grid-template: 70px minmax(0, 1fr) / minmax(0, 1fr) clamp(365px, 32vw, 480px) !important;
+  height: 100dvh !important;
+  gap: 0 !important;
+  overflow: hidden;
+  background: #071229;
+}
+.inCourse #hud,
+.inCourse #side,
+.inCourse #history,
+.inCourse #stage > :not(#board, #world, #courseTools) {
+  display: none !important;
+}
+.inCourse main,
+.inCourse #stage {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  grid-area: 2/1;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+.inCourse #board,
+.inCourse #world {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+#lessonHead,
+#lessonDesk,
+#courseTools,
+#popup.lessonSheet {
+  background: var(--grain), linear-gradient(125deg, #1d3862, #0c1b39);
+  color: #fff;
+}
+.inCourse #lessonHead {
+  display: flex !important;
+  position: relative !important;
+  grid-area: 1/1/2/-1;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  height: 100% !important;
+  min-height: 0;
+  justify-content: flex-start;
+  padding: 5px 16px 7px;
+  border-bottom: 2px solid #92704e;
+}
+#lessonHead div {
+  flex: 1;
+  min-width: 0;
+}
+#lessonHead i {
+  height: 3px;
+  background: #ffdd7d;
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+}
+#lessonHead strong {
+  display: block;
+  font: 400 25px/1.1 var(--display);
+}
+#lessonHead small,
+#lessonDesk small,
+#popup .chapterLink small {
+  display: block;
+  font: 400 14px/1.3 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #f8d18b;
+}
+#lessonHead button,
+#courseTools button,
+#lessonDesk button,
+#popup.lessonSheet button {
+  font: 400 19px/1.15 var(--display);
+  padding: 9px 15px;
+  min-height: 42px;
+}
+#courseTools {
+  display: flex;
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 14;
+  border: 1px solid #af9062;
+  border-radius: 9px;
+  padding: 3px;
+  gap: 4px;
+  white-space: nowrap;
+  box-shadow: 0 2px 9px #0008;
+}
+#courseTools button {
+  font-size: 16px;
+  padding: 4px 10px;
+  min-height: 34px;
+}
+#lessonDesk {
+  grid-area: 2/2;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 2px solid #cca864;
+  box-shadow: 0 0 18px #0008;
+  z-index: 4;
+}
+.learnScroll {
+  padding: clamp(15px, 2vw, 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-height: 0;
+}
+.learnTitle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.learnModel {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  flex: none;
+  filter: drop-shadow(0 4px 3px #0008);
+}
+#lessonDesk h2 {
+  margin: 3px 0 0;
+  font: 400 31px/1.06 var(--display);
+  text-transform: none;
+  color: #fff4d8;
+  text-shadow: 0 3px 2px #031026;
+}
+#lessonDesk p,
+#popup.lessonSheet details p {
+  color: #eff6ff;
+  font-size: 18px;
+  line-height: 1.45;
+  margin: 17px 0;
+}
+.learnSample {
+  display: grid;
+  gap: 5px;
+}
+.learnHint {
+  color: #addcfb;
+  margin-top: 14px;
+  font-size: 15px;
+}
+.learnLine {
+  background: #07142faf;
+  padding: 10px 12px;
+  border: 1px solid #48638b;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 16px;
+}
+.learnLine > span,
+.learnLine > strong {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.learnLine > strong {
+  color: #ffdd90;
+  justify-content: flex-end;
+}
+.learnLine img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.learnLine .learnItem {
+  width: 46px;
+  height: 48px;
+}
+.learnParty {
+  display: flex;
+  gap: 8px;
+}
+#lessonDesk .learnHero,
+#popup.lessonSheet .learnHero {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 7px;
+  font-size: 17px;
+  text-align: left;
+}
+.learnHero .learnModel {
+  width: 50px;
+  height: 54px;
+}
+.learnActions {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  border-top: 1px solid #47608b;
+  padding: 14px;
+  background: #0c1e3c;
+}
+#lessonDesk .learnActions button {
+  padding: 10px;
+  min-height: 50px;
+}
+#lessonDesk .learnActions .primary {
+  flex: 1;
+  font-size: 21px;
+}
+#popup.lessonSheet {
+  width: min(490px, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
+}
+#popup.lessonSheet .stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  overflow: visible;
+}
+#popup.lessonSheet .stack > .learnModel {
+  width: 124px;
+  height: 124px;
+  margin: auto;
+}
+#popup.lessonSheet details {
+  padding: 12px;
+  background: #0c1e3c;
+  border: 1px solid #345377;
+  border-radius: 8px;
+}
+#popup.lessonSheet summary {
+  cursor: pointer;
+  color: #ffdd94;
+  font: 400 19px/1.25 var(--display);
+}
+#popup.lessonSheet details p {
+  font-size: 16px;
+  margin: 10px 0;
+}
+#popup.lessonSheet .chapterLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 5px 13px;
+}
+#popup.lessonSheet .chapterLink span {
+  flex: 1;
+}
+#popup.lessonSheet .chapterLink .learnModel {
+  width: 48px;
+  height: 48px;
+}
+@media (orientation: portrait), (max-width: 670px) and (min-height: 520px) {
+  html body.inCourse {
+    grid-template: 60px minmax(0, 1fr) clamp(315px, 42dvh, 410px) / minmax(0, 1fr) !important;
+  }
+  #lessonDesk {
+    grid-area: 3/1;
+    border: 0;
+    border-top: 2px solid #cca864;
+  }
+}
+@media (max-width: 720px), (max-height: 645px) {
+  .inCourse #lessonHead {
+    padding: 4px 10px;
+    gap: 6px;
+  }
+  #lessonHead strong {
+    font-size: 20px;
+  }
+  #lessonHead small,
+  #lessonDesk small {
+    font-size: 12px;
+  }
+  #lessonHead button,
+  #courseTools button,
+  #lessonDesk button {
+    font-size: 16px;
+    padding: 5px 10px;
+  }
+  #lessonDesk .learnActions button {
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+  #lessonDesk .learnActions .primary {
+    font-size: 18px;
+  }
+  .learnScroll {
+    padding: 10px 14px;
+  }
+  .learnActions {
+    padding: 8px 10px;
+  }
+  .learnTitle {
+    gap: 10px;
+  }
+  .learnTitle .learnModel {
+    width: 51px;
+    height: 51px;
+  }
+  #lessonDesk h2 {
+    font-size: 24px;
+  }
+  #lessonDesk p {
+    font-size: 16px;
+    margin: 8px 0;
+    line-height: 1.3;
+  }
+  .learnHint {
+    font-size: 14px;
+    margin-top: 7px;
+  }
+  .learnLine {
+    font-size: 14px;
+    padding: 5px 8px;
+  }
+  .learnHero .learnModel {
+    width: 39px;
+    height: 43px;
+  }
+  .learnLine .learnItem {
+    height: 36px;
+    width: 30px;
+  }
+  #courseTools button {
+    font-size: 15px;
+    padding: 3px 8px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  html body.inCourse {
+    grid-template: 54px minmax(0, 1fr) / minmax(0, 1fr) min(48vw, 370px) !important;
+  }
+  #courseTools button {
+    padding: 3px 5px;
+    font-size: 14px;
+  }
+}
+#popup.lessonSheet .adventureMat > button {
+  padding: 0;
+  min-height: 0;
+  font-size: inherit;
+}
+#courseTools {
+  max-width: calc(100% - 8px);
+}
+#courseTools button {
+  flex: 1;
+}
+@media (max-width: 380px), (max-height: 540px) {
+  #courseTools button {
+    font-size: 14px;
+    padding: 3px 5px;
+  }
+}
+@media (orientation: landscape) and (max-width: 690px) and (max-height: 540px) {
+  #courseTools button {
+    font-size: 13px;
+    padding: 3px 4px;
+  }
+}

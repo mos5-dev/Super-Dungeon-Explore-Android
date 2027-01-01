@@ -1,0 +1,355 @@
+/* Range is a read-only map view. Keep the card and its scroll position intact underneath. */
+button.showRange {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  color: #cff9ff;
+  border: 1px solid #72dce8;
+  background: linear-gradient(#15547b, #0c3452);
+  min-height: 41px;
+}
+button.showRange svg {
+  color: #81edf7;
+  flex: none;
+}
+button.showRange:hover {
+  filter: brightness(1.15);
+}
+.phone #side .sheetTop .showRange {
+  flex: none;
+  gap: 4px;
+  white-space: nowrap;
+}
+.phone #side .sheetTop .showRange svg {
+  width: 16px;
+  height: 16px;
+}
+.phone #side .sheetTop:has(.showRange) > span {
+  white-space: normal;
+  line-height: 1.1;
+  font-size: 14px;
+}
+.phone #side .sheetTop:has(.showRange) > span > b {
+  display: block;
+}
+.unitChoice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px;
+}
+.unitChoice .showRange {
+  padding-inline: 7px;
+  flex-direction: column;
+  font-size: 14px;
+  gap: 2px;
+}
+.unitChoice .person {
+  min-width: 0;
+}
+#rangePanel[hidden] {
+  display: none;
+}
+body.checkingRange :is(#side, #hud, #history, #mission, #mapBar, #camera [data-do='follow']) {
+  display: none !important;
+}
+body.checkingRange > main {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 25vw, 410px) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  flex: 1;
+}
+body.checkingRange #stage {
+  grid-area: 1/1;
+  grid-template-rows: 0 minmax(0, 1fr) auto auto;
+}
+body.checkingRange #rail .portrait.checking {
+  border-color: #7efbff;
+  box-shadow: 0 0 11px #52ecffab;
+}
+body.checkingRange #rail .portrait:not(.checking) {
+  border-color: #60738f;
+  box-shadow: none;
+}
+body.checkingRange #rail .portrait.current:after {
+  display: none;
+}
+#rangePanel {
+  grid-area: 1/2;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  overflow: auto;
+  min-height: 0;
+  padding: 20px 16px;
+  border-left: 2px solid #d3a761;
+  color: #f0f8ff;
+  background: var(--bluepaper);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#rangePanel > * {
+  flex: none;
+}
+.rangeHead {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.rangeHead img {
+  width: 100%;
+  height: 72px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px #081022);
+}
+.rangeHead span {
+  color: #96f3ff;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rangeHead h2 {
+  color: #ffedbc;
+  font: 400 26px/1 var(--display);
+  margin: 3px 0;
+}
+.rangeHead h2:before {
+  display: none;
+}
+.rangeHead button {
+  grid-column: 1/-1;
+  min-height: 43px;
+}
+.rangeSummary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 10px;
+  border-block: 1px solid #bfa06178;
+  font-size: 17px;
+}
+.rangeSummary b {
+  color: #ffdf8d;
+}
+.rangeFilters {
+  display: grid;
+  position: relative;
+  gap: 8px;
+}
+.rangeFilters button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  padding: 9px 12px;
+  min-height: 44px;
+  line-height: 1.1;
+  color: white;
+  border: 1px solid #7d99c0;
+  background: linear-gradient(#243e68, #142a4d);
+}
+.rangeFilters button b {
+  font: 400 18px/1.1 var(--display);
+}
+.rangeFilters button span {
+  font-size: 15px;
+  color: #bfd9fa;
+}
+.rangeFilters button:disabled {
+  opacity: 1;
+  color: #b9c3d1;
+  border-color: #465878;
+  background: #0e1c33;
+}
+.rangeFilters button:disabled span {
+  color: #ffbaad;
+}
+.rangeFilters button[aria-pressed='true'] {
+  background: linear-gradient(#664212, #462712);
+  border-color: #ffda82;
+  color: #ffebae;
+  box-shadow: inset 4px 0 #ffda82;
+}
+.rangeFilters button[aria-pressed='true'] span {
+  color: #ffecbc;
+}
+.rangeFilters button:enabled:hover {
+  filter: brightness(1.2);
+}
+#rangeReadout {
+  line-height: 1.15;
+  padding: 9px 11px;
+  color: #ffedbe;
+  border-left: 3px solid #ffcf56;
+  background: #07163088;
+}
+#rangePanel .rangeHelp {
+  color: #cde1fa;
+  font-size: 16px;
+  line-height: 1.32;
+  margin: 0;
+}
+.phone:not(.sideways) body.checkingRange > main {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+}
+.phone:not(.sideways) #rangePanel {
+  grid-area: 2/1;
+  min-width: 0;
+  gap: 6px;
+  padding: 6px 10px 10px;
+  border: 0;
+  border-top: 2px ridge #d3a761;
+  max-height: 41dvh;
+}
+.phone:not(.sideways) .rangeHead {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.phone:not(.sideways) .rangeHead button {
+  grid-column: auto;
+  font-size: 16px;
+  min-height: 42px;
+  padding: 6px 10px;
+}
+.phone:not(.sideways) .rangeHead img {
+  height: 41px;
+}
+.phone:not(.sideways) .rangeHead span {
+  font-size: 12px;
+}
+.phone:not(.sideways) .rangeHead h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.phone:not(.sideways) .rangeSummary {
+  padding-block: 4px;
+  font-size: 15px;
+}
+.phone:not(.sideways) .rangeFilters {
+  grid-template-columns: repeat(auto-fit, minmax(min(30%, 109px), 1fr));
+  gap: 5px;
+}
+.phone:not(.sideways) .rangeFilters button {
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px;
+  gap: 1px;
+  min-height: 43px;
+  text-align: center;
+  white-space: normal;
+}
+.phone:not(.sideways) .rangeFilters button b {
+  font-size: clamp(14px, 3.9vw, 17px);
+}
+.phone:not(.sideways) .rangeFilters button span {
+  font-size: 13px;
+}
+.phone:not(.sideways) #rangeReadout {
+  font-size: 15px;
+  padding: 4px 8px;
+}
+.phone #rangePanel .rangeHelp {
+  display: none;
+}
+.phone.sideways body.checkingRange > main {
+  grid-template-columns: minmax(0, 1fr) clamp(245px, 32vw, 350px) !important;
+}
+.phone.sideways #rangePanel {
+  padding: 7px;
+  gap: 7px;
+}
+.phone.sideways .rangeHead {
+  grid-template-columns: 40px 1fr;
+  gap: 5px;
+}
+.phone.sideways .rangeHead img {
+  height: 44px;
+}
+.phone.sideways .rangeHead h2 {
+  font-size: 21px;
+}
+.phone.sideways .rangeFilters {
+  gap: 5px;
+}
+.phone.sideways .rangeHead button {
+  min-height: 37px;
+}
+.phone.sideways .rangeFilters button {
+  min-height: 38px;
+  padding: 5px 7px;
+}
+.phone.sideways .rangeFilters button b {
+  font-size: 16px;
+}
+.phone.sideways .rangeSummary {
+  font-size: 15px;
+  padding-block: 5px;
+}
+.phone.sideways #rangeReadout {
+  font-size: 15px;
+  padding: 4px 8px;
+}
+
+@media (max-width: 500px) {
+  .phone:not(.sideways) .rangeFilters:has(> :nth-child(4)):not(:has(> :nth-child(5))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .phone:not(.sideways) .rangeFilters:has(> :nth-child(5)):not(:has(> :nth-child(6))) button:first-child {
+    grid-column: span 2;
+  }
+  .phone:not(.sideways) #rangePanel {
+    gap: 4px;
+  }
+}
+.rangeFilters button[aria-pressed='true']:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+}
+/* Keep range feedback and the exit control on screen when the list is long. */
+.phone.sideways #rangePanel {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 5px;
+}
+.phone.sideways #rangePanel[hidden] {
+  display: none;
+}
+.phone.sideways #rangePanel .rangeFilters {
+  overflow-y: auto;
+  align-content: start;
+  min-height: 0;
+  scrollbar-width: thin;
+}
+.phone.sideways #rangeReadout {
+  grid-row: 4;
+}
+.phone.sideways .rangeHead {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.phone.sideways .rangeHead img {
+  display: none;
+}
+.phone.sideways .rangeHead button {
+  grid-column: auto;
+  min-height: 39px;
+  font-size: 15px;
+  padding: 5px;
+}
+.phone.sideways .rangeHead h2 {
+  font-size: 18px;
+  line-height: 1;
+}
+.phone.sideways .rangeHead span {
+  font-size: 12px;
+}
+.phone.sideways .rangeFilters button {
+  min-height: 37px;
+}
+.phone.sideways .rangeSummary {
+  padding-block: 3px;
+}

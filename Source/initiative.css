@@ -1,0 +1,852 @@
+/* WILL contest and its read-only map view. */
+#initiative[hidden] {
+  display: none;
+}
+#initiative {
+  position: fixed;
+  inset: 0;
+  z-index: 410;
+  isolation: isolate;
+  outline: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: max(9px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background:
+    var(--grain), radial-gradient(ellipse 80% 96% at 14% 36%, #1f4a80d9, transparent 74%),
+    radial-gradient(ellipse 76% 88% at 88% 35%, #792036cf, transparent 73%), linear-gradient(#0f112b, #070e24);
+  color: #fff4d5;
+  line-height: 1.15;
+  --spacing: clamp(8px, 1.6dvh, 22px);
+  --width: min(41vw, 34dvh, 357px);
+}
+#initiative .matchTable {
+  width: min(100%, 1100px);
+  min-height: 100%;
+  margin: auto;
+  display: grid;
+  align-items: center;
+  align-content: center;
+  gap: var(--spacing);
+  grid-template-rows: auto auto auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+#initiative .matchTop {
+  position: relative;
+  text-align: center;
+}
+#initiative .roundLine {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+  font: 400 clamp(14px, 2dvh, 20px)/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+#initiative .roundLine:before,
+#initiative .roundLine:after {
+  content: '';
+  width: min(90px, 14vw);
+  height: 1px;
+  background: linear-gradient(to right, transparent, #edc680);
+}
+#initiative .roundLine:after {
+  transform: scaleX(-1);
+}
+#initTitle {
+  font: 400 clamp(27px, min(7.9vw, 5.8dvh), 62px)/1 var(--display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #fff2c7;
+  text-shadow:
+    0 3px 0 #521d22,
+    0 5px 12px #090c23;
+  margin: 3px auto 0;
+  width: fit-content;
+}
+#initiative .duelMenu {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  min-height: 40px;
+  height: 42px;
+  line-height: 1;
+  font-size: 21px;
+  padding: 0;
+  border-radius: 50%;
+  color: #ffedaf;
+  border: 1px solid #fcd89380;
+  background: #0c143285;
+}
+#initiative .headToHead {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-content: center;
+  align-items: stretch;
+  column-gap: clamp(30px, 7vw, 114px);
+  position: relative;
+  justify-self: center;
+  width: 100%;
+  max-width: calc(2 * var(--width) + clamp(30px, 7vw, 114px));
+}
+#initiative .challenger {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(6px, 1dvh, 14px);
+  flex-direction: column;
+  min-width: 0;
+  --light: #9be9ff;
+  --tint: #287bc7;
+}
+#initiative .challenger.C {
+  --light: #ffd1bf;
+  --tint: #bc3045;
+}
+#initiative .ribbon {
+  color: var(--light);
+  text-transform: uppercase;
+  font: 400 clamp(17px, min(4.4vw, 2.6dvh), 27px)/1 var(--display);
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: 0.02em;
+}
+#initiative .ribbon span {
+  font: 600 clamp(12px, 1.8dvh, 17px)/1 var(--body);
+  color: #faf4d8;
+  text-transform: none;
+  letter-spacing: 0;
+}
+#initiative .duelCard {
+  cursor: zoom-in;
+  position: relative;
+  align-self: stretch;
+  flex: 1;
+  display: flex;
+}
+#initiative .duelCard:focus-visible {
+  outline: 2px solid #ffeab0;
+  outline-offset: 4px;
+}
+#initiative .statCard {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-shadow:
+    0 0 0 2px #111329,
+    0 9px 22px #08091999;
+}
+#initiative .statCard .illustration {
+  flex: 1 0 48cqw;
+}
+#initiative .statCard .miniArt {
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+#initiative .cardName b {
+  font-size: 6.3cqw;
+}
+#initiative .statCard .attr:nth-child(3) {
+  background: #553c0e;
+  box-shadow: inset 0 0 0 1px var(--gold);
+  color: #fff1ba;
+}
+#initiative .statCard .ability {
+  min-height: 0;
+  line-height: 1.04;
+  padding: 1.25cqw 2.2cqw;
+}
+#initiative .statCard .ability b {
+  font-size: 4.5cqw;
+}
+#initiative .statCard .ability i {
+  width: 5.6cqw;
+  height: 5.6cqw;
+  flex: none;
+}
+#initiative .versus {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  color: #ffd76e;
+  font: italic 400 clamp(25px, 4.8vw, 50px)/1 var(--display);
+  text-shadow:
+    0 3px #681916,
+    0 0 16px #ec773677;
+  background: radial-gradient(#401f34, #100e25);
+  padding: 0.2em;
+  display: grid;
+  place-content: center;
+  border: 1px solid #ffcd73;
+  border-radius: 50%;
+  width: 1.5em;
+  aspect-ratio: 1;
+  box-shadow:
+    0 0 0 3px #170f21,
+    0 2px 14px #0008;
+}
+#initiative .willPool {
+  border-radius: 8px;
+  border: 1px solid var(--tint);
+  background: #090f26d9;
+  display: grid;
+  text-align: center;
+  gap: 4px;
+  padding: clamp(5px, 1dvh, 12px) 2px;
+  align-content: center;
+  min-height: clamp(54px, 8dvh, 85px);
+  color: #fff;
+  box-shadow: 0 3px 8px #0b0d1d99;
+}
+#initiative .willPool > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+#initiative .willPool b {
+  font: 400 clamp(16px, 2.35dvh, 24px)/1 var(--display);
+  color: var(--light);
+}
+#initiative .willPool .die {
+  width: clamp(18px, min(5vw, 3.2dvh), 34px);
+  height: auto;
+  aspect-ratio: 1;
+}
+#initiative .willPool .dice {
+  justify-content: center;
+}
+#initiative .willPool strong {
+  font-size: clamp(14px, 2.1dvh, 20px);
+}
+#initiative .willPool small {
+  font-size: 13px;
+  color: #ffd189;
+}
+#initiative .matchChoices {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing);
+  text-align: center;
+  min-width: 0;
+}
+#initiative .partyPick,
+#initiative .enemyPick,
+#initiative .rollGo {
+  width: 100%;
+  max-width: 760px;
+}
+#initiative .partyPick > b,
+#initiative .enemyPick > b {
+  display: block;
+  font: 400 clamp(16px, 2.25dvh, 23px)/1 var(--display);
+  letter-spacing: 0.035em;
+  margin-bottom: 7px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+#initiative .candidates {
+  display: grid;
+  grid-template-columns: repeat(var(--party), minmax(0, 1fr));
+  justify-content: center;
+  gap: clamp(4px, 0.9vw, 12px);
+  max-width: calc(186px * var(--party));
+  margin: auto;
+}
+#initiative .candidates button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 5px 1px 7px;
+  background: linear-gradient(#1d3a6a, #0c1b3c);
+  border: 1px solid #719bd494;
+  font: 400 clamp(12px, 1.95dvh, 18px)/1 var(--display);
+  border-radius: 7px;
+  box-shadow: 0 4px 10px #070b18aa;
+}
+#initiative .candidates button:hover {
+  border-color: var(--gold);
+}
+#initiative .candidates button[aria-pressed='true'] {
+  background: radial-gradient(ellipse at top, #386ba1, #182c54);
+  color: #fff2bc;
+  box-shadow:
+    inset 0 0 0 1px #f4be4a,
+    0 0 10px #ffa84a44;
+  border-color: #fff69a;
+}
+#initiative .candidates button[aria-pressed='true']:after {
+  content: '✓';
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  background: #ffdf78;
+  border-radius: 50%;
+  color: #251934;
+  font: bold 13px/18px sans-serif;
+  width: 18px;
+}
+#initiative .candidates img {
+  width: 100%;
+  height: clamp(32px, 5.7dvh, 62px);
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px #030c20);
+}
+#initiative .candidates button > span:not(.dice) {
+  overflow-wrap: normal;
+  word-break: normal;
+  text-align: center;
+  max-width: 100%;
+}
+#initiative .candidates em {
+  position: absolute;
+  left: 4px;
+  top: 2px;
+  color: var(--gold);
+}
+#initiative .candidates .dice {
+  justify-content: center;
+  gap: 2px;
+  flex-wrap: nowrap;
+}
+#initiative .candidates .die {
+  width: clamp(11px, 1.7dvh, 16px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+#initiative .enemyPick {
+  max-width: 460px;
+}
+#initiative #opponent {
+  width: 100%;
+  min-height: 43px;
+  font-weight: 700;
+  color: #fff;
+  background-color: #321532;
+  border-color: #ce8b85;
+  text-overflow: ellipsis;
+}
+#initiative #opponent option {
+  color: white;
+  background: #30172a;
+}
+#initiative .rollGo button,
+#initiative .firstMoves button {
+  width: 100%;
+  max-width: 430px;
+  min-height: clamp(46px, 6.6dvh, 69px);
+  font: 400 clamp(21px, 3.1dvh, 30px)/1 var(--display);
+  text-transform: uppercase;
+  border-radius: 8px;
+}
+#initiative .rollGo p,
+#initiative .startOrder p {
+  margin: 6px 0 0;
+  font-size: clamp(14px, 1.92dvh, 20px);
+  color: #e4ebff;
+}
+#initiative .firstMoves {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  width: min(100%, 570px);
+}
+#initiative .startOrder b {
+  color: var(--gold);
+  font-size: 18px;
+}
+#initiative .rolled {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  padding: 12px 5px;
+  gap: 12px;
+  border: 1px solid var(--tint);
+  background: linear-gradient(#040b234d, #081126);
+  border-radius: 12px;
+  flex: 1;
+}
+#initiative .takesLead .rolled {
+  border-color: #ffe994;
+  box-shadow: 0 0 23px #ffba583d;
+}
+#initiative .winnerArt {
+  display: block;
+  width: 100%;
+  height: clamp(90px, 23dvh, 270px);
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px #020821);
+}
+#initiative .rolled > b {
+  font: 400 clamp(17px, min(4.5vw, 3dvh), 29px)/1.05 var(--display);
+  color: var(--light);
+}
+#initiative .rolled .sources,
+#initiative .rolled .rolls {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin: 0;
+  flex-wrap: wrap;
+}
+#initiative .rolls strong {
+  flex-basis: 100%;
+  margin: 7px 0 0;
+  font: 400 clamp(36px, 6dvh, 62px)/1 var(--display);
+}
+#initiative .rolls .cubeBox {
+  --d: clamp(13px, 4vw, 25px);
+  width: calc(var(--d) * 2);
+  height: calc(var(--d) * 2);
+}
+#initiative .rolled .lossNote {
+  font-size: 14px;
+  color: #ffcd99;
+}
+@media (max-width: 580px) {
+  #initiative {
+    --width: min(43vw, 33dvh);
+  }
+  #initiative .roundLine {
+    font-size: 14px;
+  }
+  #initiative .headToHead {
+    column-gap: 20px;
+  }
+  #initiative .duelMenu {
+    min-height: 36px;
+    height: 36px;
+    width: 36px;
+    font-size: 17px;
+  }
+  #initiative .partyPick:has(button:nth-child(5)) button {
+    font-size: clamp(10px, 3vw, 14px);
+  }
+  #initiative .partyPick:has(button:nth-child(5)) .dice .die {
+    width: clamp(8px, 2.6vw, 13px);
+  }
+  #initiative .partyPick:has(button:nth-child(5)) button > span:nth-child(2) {
+    display: flex;
+    align-items: center;
+    min-height: 2em;
+  }
+  #initiative .willPool .dice:has(.die:nth-child(5)) .die {
+    width: 14px;
+  }
+}
+@media (max-height: 760px) and (orientation: portrait) {
+  #initiative {
+    --spacing: 8px;
+  }
+  #initiative.twoPlayers {
+    --width: min(38vw, 25dvh);
+    --spacing: 6px;
+  }
+  #initiative .enemyPick > b {
+    display: none;
+  }
+  #initiative .candidates img {
+    height: 33px;
+  }
+  #initiative .partyPick > b {
+    font-size: 15px;
+  }
+  #initiative .rollGo p {
+    font-size: 13px;
+  }
+}
+@media (min-aspect-ratio: 4/3) and (min-width: 600px) {
+  #initiative {
+    --width: min(26vw, 50dvh, 380px);
+  }
+  #initiative .matchTable {
+    grid-template-columns: minmax(0, 1.7fr) minmax(225px, 1fr);
+    gap: 2vw;
+    grid-template-rows: auto auto;
+    max-width: 1320px;
+  }
+  #initiative .matchTop {
+    grid-column: 1/-1;
+  }
+  #initiative .headToHead {
+    column-gap: clamp(22px, 4vw, 74px);
+    max-width: calc(2 * var(--width) + clamp(22px, 4vw, 74px));
+  }
+  #initiative .matchChoices {
+    gap: clamp(12px, 3dvh, 34px);
+  }
+  #initiative .candidates {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  #initiative .candidates button {
+    flex: 1 1 27%;
+    max-width: 42%;
+    font-size: clamp(13px, 1.3vw, 19px);
+  }
+  #initiative .candidates img {
+    height: min(11dvh, 93px);
+  }
+  #initiative .firstMoves {
+    flex-direction: column;
+    align-items: center;
+  }
+  #initiative .startOrder p {
+    font-size: clamp(17px, 2.2vw, 26px);
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #initiative {
+    padding-block: max(5px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-bottom));
+    --spacing: 6px;
+    --width: min(26vw, 41dvh);
+  }
+  #initiative .matchTable {
+    grid-template-columns: minmax(0, 1.65fr) minmax(194px, 1fr);
+    grid-template-rows: auto auto;
+    gap: 6px 12px;
+  }
+  #initiative .matchTop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    grid-column: 1/-1;
+    min-height: 36px;
+  }
+  #initiative .roundLine:after,
+  #initiative .roundLine:before {
+    display: none;
+  }
+  #initTitle {
+    font-size: 26px;
+    margin: 0;
+  }
+  #initiative .duelMenu {
+    min-height: 34px;
+    height: 34px;
+    width: 34px;
+    font-size: 17px;
+  }
+  #initiative .headToHead {
+    column-gap: 20px;
+    max-width: calc(2 * var(--width) + 20px);
+  }
+  #initiative .versus {
+    font-size: 22px;
+  }
+  #initiative .matchChoices {
+    gap: 8px;
+  }
+  #initiative .enemyPick > b {
+    display: none;
+  }
+  #initiative .candidates img {
+    height: 32px;
+  }
+  #initiative .candidates button {
+    font-size: 12px;
+    gap: 2px;
+    padding: 3px;
+  }
+  #initiative .candidates .die {
+    width: 10px;
+  }
+  #initiative .willPool {
+    min-height: 42px;
+    padding: 3px;
+  }
+  #initiative .willPool strong {
+    font-size: 13px;
+  }
+  #initiative .rolled {
+    padding-block: 6px;
+    gap: 5px;
+  }
+  #initiative .winnerArt {
+    height: 23dvh;
+  }
+  #initiative .rolls .cubeBox {
+    --d: 14px;
+  }
+  #initiative .rolls strong {
+    font-size: 33px;
+  }
+  #initiative .rollGo button,
+  #initiative .firstMoves button {
+    min-height: 39px;
+    font-size: 20px;
+  }
+  #initiative .rollGo p {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #initiative * {
+    animation: none !important;
+  }
+}
+
+#initiative .versus {
+  pointer-events: none;
+}
+#initiative.selecting .versus {
+  top: 36%;
+  font-size: clamp(20px, 3.8vw, 39px);
+}
+#initiative .duelCard .statCard {
+  cursor: zoom-in;
+}
+#initiative .enemyPick {
+  display: block;
+}
+#initiative .partyPick:has(button:nth-child(5)) .dice:has(.die:nth-child(5)) {
+  flex-wrap: wrap;
+}
+#initiative .ribbon {
+  white-space: nowrap;
+}
+#initiative .rolled .sources {
+  white-space: normal;
+}
+@media (max-width: 580px) {
+  #initiative .willPool .dice {
+    flex-wrap: wrap;
+  }
+  #initiative .enemyPick {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  #initiative .enemyPick > b {
+    margin: 0;
+    font-size: 14px;
+  }
+  #initiative .enemyPick select {
+    min-width: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 400px) {
+  #initiative.twoPlayers .candidates img {
+    height: 24px;
+  }
+  #initiative.twoPlayers .matchChoices {
+    gap: 6px;
+  }
+  #initiative.twoPlayers .partyPick > b {
+    margin-bottom: 4px;
+  }
+  #initiative.twoPlayers .enemyPick select {
+    min-height: 35px;
+    padding: 3px;
+  }
+}
+@media (max-height: 345px) {
+  #initiative .matchTop {
+    min-height: 30px;
+  }
+  #initiative .duelMenu {
+    min-height: 31px;
+    height: 31px;
+  }
+  #initiative .matchChoices {
+    gap: 4px;
+  }
+  #initiative .challenger {
+    gap: 4px;
+  }
+  #initiative .candidates img {
+    height: 24px;
+  }
+  #initiative.twoPlayers .candidates img {
+    display: none;
+  }
+  #initiative .firstMoves button,
+  #initiative .rollGo button {
+    min-height: 36px;
+  }
+}
+
+/* Resume and orientation changes show the original dice without another tumble. */
+#initiative:not(.tumbling) .rolls :is(.cube, strong) {
+  animation: none;
+}
+#initiative.tumbling #initTitle,
+#initiative.tumbling .startOrder {
+  animation: scoreIn 0.75s both;
+}
+
+#initiative .duelMap,
+#backToRoll {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  font: 400 clamp(16px, 2.2dvh, 22px)/1 var(--display);
+  min-height: 44px;
+  touch-action: manipulation;
+}
+#initiative .duelMap {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 1px solid #efcd89b0;
+  background: linear-gradient(#253d64, #111b38);
+  color: #fff1bd;
+  border-radius: 9px;
+  padding: 8px 14px;
+}
+#initiative .duelMap svg,
+#backToRoll svg {
+  width: 1.12em;
+  height: 1.12em;
+}
+#initiative .duelMap:hover:enabled {
+  color: white;
+  border-color: #ffdd92;
+  background: #304b77;
+}
+#initiative .duelMap:focus-visible,
+#backToRoll:focus-visible {
+  outline: 2px solid #fff3aa;
+  outline-offset: 3px;
+}
+#mapBar {
+  display: none;
+}
+body.viewingDungeon :is(#hud, #history, #side, #mission, #rail),
+body.viewingDungeon #camera [data-do='follow'] {
+  display: none !important;
+}
+body.viewingDungeon > main {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+body.viewingDungeon #stage {
+  width: 100%;
+  height: 100%;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+body.viewingDungeon #mapBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  grid-area: 1/1;
+  position: relative;
+  z-index: 3;
+  border-bottom: 1px solid #bf9c5c;
+  padding: 7px clamp(9px, 2vw, 32px);
+  background: var(--grain), linear-gradient(105deg, #16294a, #203e60, #101c36);
+}
+#mapRound {
+  font: 400 clamp(17px, 2.6dvh, 25px)/1 var(--display);
+  letter-spacing: 0.06em;
+  color: #ffe399;
+  text-transform: uppercase;
+}
+#mapBar .mapHint {
+  font-size: 17px;
+  color: #e6efff;
+}
+#mapBar #backToRoll {
+  padding: 7px 18px;
+  font-size: clamp(18px, 2.5dvh, 25px);
+}
+body.viewingDungeon #camera .group button {
+  min-width: 38px;
+  min-height: 38px;
+}
+@media (min-width: 701px) and (max-width: 810px) {
+  #initiative .duelMap {
+    padding-inline: 10px;
+    font-size: 18px;
+    gap: 6px;
+  }
+}
+@media (max-width: 700px) {
+  #mapBar .mapHint {
+    display: none;
+  }
+  #initiative .duelMap {
+    gap: 4px;
+    font-size: 15px;
+    padding: 5px 8px;
+    min-height: 40px;
+  }
+  #initTitle {
+    font-size: clamp(22px, 6.9vw, 40px);
+  }
+  #initiative .roundLine:before,
+  #initiative .roundLine:after {
+    width: 10vw;
+  }
+}
+@media (max-width: 540px) {
+  #initiative .duelMap {
+    flex-direction: column;
+    padding: 3px 5px;
+    gap: 1px;
+    font-size: 14px;
+    min-width: 48px;
+  }
+  #initiative .duelMap svg {
+    width: 18px;
+    height: 18px;
+  }
+  #mapBar #backToRoll {
+    padding-inline: 12px;
+  }
+  body.viewingDungeon #camera .group button {
+    min-width: clamp(28px, 8.5vw, 40px);
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 350px) {
+  #initiative .duelMap {
+    padding-inline: 2px;
+    font-size: 13px;
+  }
+  #initiative #initTitle {
+    font-size: 6.5vw;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #initiative .duelMap {
+    min-height: 35px;
+    padding-block: 4px;
+  }
+  #initiative #initTitle {
+    font-size: min(4vw, 26px);
+  }
+  body.viewingDungeon #mapBar {
+    padding-block: 3px;
+  }
+  body.viewingDungeon #camera .group button {
+    min-height: 32px;
+  }
+  #mapBar #backToRoll {
+    min-height: 37px;
+    padding-block: 5px;
+  }
+}

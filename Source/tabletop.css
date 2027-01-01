@@ -1,0 +1,88 @@
+/* Keep the playable grid clear of the portraits while the artwork continues behind them. */
+body:not(.inCourse) #stage :is(#board,#world) { grid-area:2/1/5/2 }
+#stage #mission:empty { display:none }
+#stage #mission:has(#consulRail) { min-height:0; padding-block:2px }
+#mission #consulRail { border:0; padding-top:0 }
+#mission #consulRail .tableMenu, #hud .tableMenu {
+  flex:none; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-height:39px; padding:4px 10px; border-radius:8px; border:1px solid #e6bf76;
+  color:#fff4cf; font:17px/1 var(--display); text-shadow:0 2px 2px #070f24;
+  background:var(--grain),linear-gradient(#265886,#132849);
+  box-shadow:inset 0 1px #fff3c754,inset 0 -2px #08143299,0 2px 3px #0006;
+}
+.phone #mission #consulRail .tableMenu { font-size:15px; padding-inline:7px; min-height:35px }
+.phone:not(.sideways) #hud { min-height:41px; height:41px }
+#stage #rail {
+  border:0; background:none; box-shadow:none; pointer-events:none;
+}
+#stage #rail .portrait { pointer-events:auto; box-shadow:0 -2px 6px #040813bb }
+#stage #rail .portrait:is(.current,.pinned) {
+  box-shadow:inset 0 0 0 1px #fdf4ce,0 -2px 9px #ffce5e88,0 0 0 1px #271226;
+}
+.heroVitals, .heroVitals > span {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.heroVitals {
+  flex:none; gap:20px; padding:6px; color:#fff4d7; font:16px/1.1 var(--display);
+  border-block:1px solid #dbb57766; background:#0d1c38aa;
+}
+.heroVitals .countIcon { display:inline-grid; width:26px; height:26px }
+.heroVitals .countIcon b { display:none }
+.heroVitals .countIcon svg { width:100%; height:100% }
+#popup.openChest, #popup.bonePile { width:min(92vw,360px); padding:16px }
+#popup.openChest .stack { display:grid; gap:12px; padding:0; justify-items:center }
+#popup.openChest button.primary { width:100%; min-height:60px; font:24px var(--display) }
+#popup.openChest [data-do=close] { width:60%; min-height:40px; font:18px var(--display) }
+#popup.bonePile .stack p { margin:0; line-height:1.3 }
+#popup.bonePile .stack p b { color:var(--gold) }
+#side button.discardCard {
+  display:flex; flex:none; align-items:center; justify-content:center; gap:9px;
+  width:100%; padding:8px; min-height:46px; border:2px solid #eebd77; border-radius:10px;
+  text-shadow:0 2px 2px #400f29; font:19px/1 var(--display); color:#fff1cf;
+  background:var(--grain),linear-gradient(#b83e47,#75142d);
+  box-shadow:inset 0 2px #ffe0a64d,inset 0 -3px #4311248a,0 2px 4px #0006;
+}
+#side button.discardCard:is(:focus-visible,:hover), #mission #consulRail .tableMenu:hover { filter:brightness(1.17) }
+#side button.discardCard:active { transform:translateY(1px) }
+.ability[aria-disabled=true] { cursor:help; opacity:.64; filter:saturate(.55) }
+.grantedSkill {
+  /* A card's paper normally passes taps to the outer button. This row also handles holds. */
+  pointer-events:auto; display:flex; gap:.55em; align-items:center; margin-block:6px 1px; padding:.52em;
+  background:linear-gradient(120deg,#fbefc8,#f3dfae);
+  border:1px solid #b98f5c; border-radius:7px; color:#312039; text-align:left;
+  text-shadow:none; line-height:1.17; font-size:inherit; cursor:help;
+  -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;
+}
+.grantedSkill > i {
+  display:grid; flex:none; place-items:center; width:1.7em; height:1.7em; color:white;
+  font:1.1em/1 var(--display); background:linear-gradient(#1769a4,#0c3c76);
+  border:1px solid #11244240; border-radius:50%; box-shadow:0 1px #fff9;
+}
+.grantedSkill.offense > i { background:linear-gradient(#be263b,#85152e) }
+.grantedSkill > span { min-width:0; overflow-wrap:anywhere }
+.grantedSkill > span > b { font:1.1em/1.12 var(--display); color:#261933; display:block; margin-bottom:.16em }
+#stage #won {
+  container-type:size; place-items:safe center; padding:10px; overscroll-behavior:contain;
+}
+#stage #won .award { width:min(94%,435px); margin:auto }
+#stage #won .gearPicture .miniArt { height:clamp(58px,29cqh,235px) }
+#stage #won .equipmentCard p { padding:10px 13px; font-size:clamp(15px,3cqh,20px); line-height:1.16 }
+@container (max-height:510px) {
+  #stage #won .award { width:min(98%,355px) }
+  #stage #won .equipmentTitle { padding:7px 12px }
+  #stage #won .equipmentTitle b { font-size:22px }
+  #stage #won .gearPicture .miniArt { height:clamp(38px,calc(100cqh - 328px),120px) }
+  #stage #won .equipmentCard p { padding:7px 9px; font-size:15px }
+  #stage #won .slotLine { padding:4px; font-size:17px }
+  #stage #won .gearSource { font-size:13px; padding:3px }
+}
+@container (max-height:330px) {
+  #stage #won .award { width:min(98%,480px) }
+  #stage #won .equipmentCard { display:grid; grid-template-columns:23% minmax(0,1fr) }
+  #stage #won .equipmentCard .gearPicture { display:grid; grid-area:2/1/4/2; align-items:center }
+  #stage #won .equipmentCard .miniArt { height:100px }
+  #stage #won :is(.equipmentTitle,.gearSource) { grid-column:1/-1 }
+  #stage #won .equipmentTitle { display:flex; align-items:center; gap:10px }
+  #stage #won .equipmentTitle span { display:none }
+  #stage #won .equipmentCard p { font-size:14px; padding:4px 8px }
+}

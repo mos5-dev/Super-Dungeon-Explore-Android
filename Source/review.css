@@ -1,0 +1,183 @@
+#popup.review[open] {
+  margin: auto;
+  padding: 0;
+  inset: 0;
+  width: min(100%, 990px);
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 42%, #244a73, #0b1933 78%);
+  border: 1px solid #b99a59;
+}
+#inspection {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#inspection :is(header, footer) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 9px;
+  background: #132543;
+  border-bottom: 1px solid #c9a05c;
+}
+#inspection footer {
+  border-top: 1px solid #c9a05c;
+  border-bottom: 0;
+}
+#inspection :is(header, footer) button {
+  min-width: 42px;
+  font-size: 21px;
+  min-height: 42px;
+  padding: 6px 11px;
+}
+#inspection header b {
+  text-align: center;
+  font: 400 clamp(17px, 4vw, 25px)/1.1 var(--display);
+  color: #ffe39e;
+  flex: 1;
+}
+#inspection [data-review='flip'] {
+  margin-right: auto;
+}
+#inspection [data-review='fit'] {
+  min-width: 74px;
+}
+#reviewPort {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#reviewPort.zoomed {
+  touch-action: pan-x pan-y;
+}
+#reviewCard {
+  transform-origin: 0 0;
+  padding: 14px 10px 25px;
+}
+#reviewCard .cardRack {
+  margin: 0 auto;
+}
+#reviewCard .ability {
+  cursor: help;
+}
+#reviewCard .ability > span {
+  white-space: normal;
+  font-size: 14px;
+}
+#reviewCard .backRules {
+  max-height: none;
+  overflow: visible;
+}
+#reviewCard .reviewTags {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+#reviewCard .reviewTags:not(:empty) {
+  margin-bottom: 15px;
+}
+#reviewCard .ability:focus-visible {
+  outline: 3px solid #3493ca;
+  outline-offset: -3px;
+}
+@media (max-width: 540px) {
+  #reviewCard .cardRack {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  #reviewCard .heroFace {
+    order: -1;
+    width: 100%;
+  }
+  #reviewCard .bay {
+    width: 100%;
+  }
+  #reviewCard .bay .attachedCard {
+    width: 100%;
+    max-width: none;
+  }
+  #reviewCard .bay .equipmentCard {
+    display: grid;
+    grid-template-columns: 27% 1fr;
+  }
+  #reviewCard .bay .gearPicture {
+    grid-column: 1;
+    grid-row: 1/4;
+    height: 100%;
+  }
+  #reviewCard .bay .gearPicture img {
+    max-height: 96px;
+    object-fit: contain;
+  }
+  #reviewCard .bay :is(.equipmentTitle, .slotLine, p) {
+    grid-column: 2;
+  }
+  #reviewCard .ability b {
+    overflow-wrap: anywhere;
+  }
+}
+#side button.tag.boon,
+button.tag.boon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(#1b5078, #0c2e51);
+  border: 1px solid #83d1df;
+  color: #ffebae;
+  font-size: 16px;
+  padding: 4px 9px;
+  min-height: 36px;
+  margin: 2px 3px 2px 0;
+}
+.tag.boon svg {
+  width: 23px;
+  height: 23px;
+  color: #92def3;
+}
+.counterIcons img.counterIcon[data-help] {
+  pointer-events: auto;
+}
+.hpLabel,
+button.targetChoice:has(.healthNow) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  width: 100%;
+}
+#side .healthNow,
+.hpLabel b {
+  font: 400 18px/1 var(--display);
+  color: #fff0ce;
+  white-space: nowrap;
+  flex: none;
+}
+#side .primary .hpLabel b {
+  color: inherit;
+}
+#side button.targetChoice img.counterIcon {
+  display: inline;
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+}
+.phone .usingCard .ability b {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.phone .usingCard .stack > .split:first-child {
+  display: none;
+}
+#side .usingCard .stack > .cardRack .ability {
+  white-space: normal;
+}
+#side .grid .targetLabel {
+  white-space: normal;
+}

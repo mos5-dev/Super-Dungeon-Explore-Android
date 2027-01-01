@@ -1,0 +1,618 @@
+header button.gauges {
+  padding: 5px 12px;
+  gap: 4px;
+  border: 1px solid #6b82a455;
+  border-radius: 10px;
+  background: #0a122450;
+}
+.gauges:hover {
+  border-color: #f2bf6c;
+  box-shadow: 0 0 12px #edb93745;
+}
+.peekTrack {
+  color: #ffd889;
+  font-size: 11px;
+  line-height: 1.06;
+  letter-spacing: 0.32px;
+}
+dialog.trackerPage {
+  width: min(96vw, 1120px);
+}
+.trackGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.84fr) minmax(245px, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+.adventureMat {
+  position: relative;
+  aspect-ratio: 1.13;
+  container-type: inline-size;
+  border-radius: 15px;
+  background:
+    radial-gradient(ellipse, #55325f 18%, #382034 51%, transparent 72%),
+    repeating-linear-gradient(45deg, #532d2c 0 18px, #351b24 20px 21px, #764138 23px 43px);
+  border: 3px ridge #c69058;
+  box-shadow:
+    inset 0 0 30px #180b1b,
+    0 8px 17px #0006;
+}
+.adventureMat::before {
+  content: '';
+  position: absolute;
+  inset: 6% 10% 10%;
+  border-radius: 10%;
+  box-shadow:
+    inset 0 -9cqw 12cqw #32243e,
+    0 0 0 2px #a07249;
+  background: radial-gradient(ellipse at 50% 0, #af69ec36, #3f3356 45%, #675d85);
+}
+.wings {
+  position: absolute;
+  top: 3%;
+  left: 0;
+  width: 100%;
+  filter: drop-shadow(0 3px 3px #130d23);
+}
+.trackStep {
+  width: 6.6%;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  border-radius: 16%;
+  display: grid;
+  place-content: center;
+  background: linear-gradient(#753f37, #412225);
+  border: 1px solid #c79060;
+  color: #f2d7c4;
+  font-size: 2.4cqw;
+  font-weight: 900;
+  box-shadow:
+    inset 0 1px 2px #ffc77f8c,
+    0 3px 2px #100a1ab8;
+}
+.trackStep.prize {
+  color: #fff7ad;
+  border-color: #ffce6b;
+}
+.trackStep i {
+  position: absolute;
+  right: -18%;
+  top: -26%;
+  background: #231729;
+  border-radius: 50%;
+  color: #ffd965;
+  min-width: 3.6cqw;
+  text-align: center;
+  border: 1px solid #ffc262;
+  font: normal bold 2.55cqw/1.23 Arial;
+}
+.trackStep.goldStep {
+  background: linear-gradient(#846523, #403220);
+  border: 1px solid #ead080;
+  border-radius: 50%;
+  width: 6%;
+  font-size: 2cqw;
+}
+.trackStep.lit {
+  background: linear-gradient(#ffe480, #db6732);
+  color: #3e1614;
+}
+.trackStep.lit.goldStep {
+  background: linear-gradient(#fffba6, #fac14f);
+}
+.trackStep.here {
+  box-shadow:
+    0 0 0 0.44cqw #fff8ac,
+    0 0 3.5cqw #f7b822;
+  z-index: 1;
+  background: linear-gradient(#abfff7, #3770df);
+  color: #0f102d;
+  border-radius: 50%;
+  font-size: 2.9cqw;
+}
+.adventureMat button {
+  position: absolute;
+  display: grid;
+  border: 2px ridge #ffdb79;
+  padding: 0 1cqw 1cqw;
+  place-items: center;
+  text-shadow: 1px 2px 2px #14172c;
+  box-shadow: 0 4px 11px #170d29;
+  font-size: 2.28cqw;
+  line-height: 1.1;
+  gap: 0.4cqw;
+}
+.adventureMat button:hover {
+  filter: brightness(1.32);
+  transform: translateY(-2px);
+}
+.adventureMat button img {
+  width: 100%;
+  height: 16cqw;
+  object-fit: contain;
+}
+.adventureMat button small {
+  color: #fff4cc;
+  font-size: 2cqw;
+}
+.dragonTab {
+  left: 35%;
+  width: 30%;
+  top: 5%;
+  background: linear-gradient(#802a55, #3e1947);
+}
+.adventureMat .dragonTab img {
+  height: 17cqw;
+}
+.lootTab,
+.treasureTab {
+  top: 37%;
+  width: 26%;
+}
+.lootTab {
+  left: 22%;
+  background: linear-gradient(#538ed9, #112655);
+}
+.treasureTab {
+  right: 22%;
+  background: linear-gradient(#d64b35, #5a122f);
+}
+.matText,
+.matCenter {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  left: 12%;
+  right: 12%;
+  top: 6%;
+  font-size: 2.25cqw;
+  color: #ffed96;
+  font-weight: 900;
+  text-shadow: 1px 2px 2px #21091d;
+}
+.matCenter {
+  justify-content: center;
+  top: 84%;
+  pointer-events: none;
+}
+.milestones {
+  display: grid;
+  gap: 11px;
+}
+.milestone {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+}
+.milestone i {
+  width: 32px;
+  flex: none;
+  font: normal bold 18px/32px Arial;
+  text-align: center;
+  border-radius: 50%;
+  background: #101728;
+  border: 1px solid #886441;
+  color: #ffe598;
+}
+.milestone p {
+  font-size: 13px;
+  line-height: 1.38;
+  color: #bbcee1;
+  margin: 3px 0;
+}
+@media (max-width: 800px) {
+  .trackGrid {
+    grid-template-columns: 1fr;
+  }
+  .peekTrack {
+    font-size: 10px;
+  }
+}
+
+#fight:not([hidden]) {
+  background: #040a1dc9;
+}
+.battleSheet {
+  width: min(780px, 93vw);
+  max-height: 95vh;
+  gap: 12px;
+  padding: 18px 22px;
+  border-color: #e4be76;
+  background: linear-gradient(155deg, #263555, #111932 60%, #10182a);
+}
+#fightFilm {
+  position: relative;
+  isolation: isolate;
+  height: min(30vh, 250px);
+  flex: none;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-around;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 25% 84%, #82c6ed3b, transparent 31%),
+    radial-gradient(ellipse at 75% 84%, #ec913e47, transparent 30%),
+    linear-gradient(#0a0f25, #3e3650 61%, #524255 62%, #1b1d33 95%);
+  box-shadow:
+    inset 0 -1px #e4b26750,
+    inset 0 10px 26px #0006;
+}
+#fightFilm::before {
+  content: '';
+  position: absolute;
+  inset: 60% -20% -46%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 72px, #f9ab6844 73px 75px),
+    repeating-linear-gradient(transparent 0 40px, #e6d2ff33 41px 42px);
+  transform: perspective(140px) rotateX(55deg);
+  transform-origin: 50% 0;
+}
+#fightFilm img {
+  width: 38%;
+  height: 100%;
+  object-fit: contain;
+}
+#fightFilm canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+}
+#fightFilm.ready img {
+  display: none;
+}
+#autoFight {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 20px;
+  background: #10182e;
+}
+#autoFight i {
+  display: block;
+  width: 32px;
+  border-radius: 20px;
+  background: #55617b;
+  padding: 3px;
+}
+#autoFight i::before {
+  display: block;
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 100%;
+  background: white;
+}
+#autoFight[aria-checked='true'] i {
+  background: #119e8f;
+}
+#autoFight[aria-checked='true'] i::before {
+  margin-left: auto;
+}
+.combatRolls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  min-height: 155px;
+}
+.combatRolls section {
+  padding: 12px;
+  border: 1px solid #68769277;
+  border-radius: 11px;
+  background: #09132b75;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.combatRolls .attacker {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+.combatRolls .result {
+  color: #89ecd9;
+  font-size: 15px;
+}
+.combatRolls .wounded {
+  color: #ffac79;
+}
+.combatFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 14px;
+  color: #c4d9f8;
+}
+.combatFoot button {
+  min-width: 35%;
+}
+.guards {
+  display: grid;
+  gap: 10px;
+}
+.rolls {
+  grid-column: 1/-1;
+  gap: 6px;
+  min-height: 55px;
+}
+.cubeBox {
+  --d: 25px;
+  width: 50px;
+  height: 50px;
+  filter: drop-shadow(0 4px 3px #020718aa);
+}
+.battleSheet .cubeBox {
+  --d: 27px;
+  width: 54px;
+  height: 54px;
+}
+.rolls strong {
+  font-size: 25px;
+  white-space: nowrap;
+}
+.sources {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  color: #ccdeff;
+}
+.sources > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.sources > span + span::before {
+  content: '+';
+  color: #f6c770;
+}
+@media (max-height: 680px) {
+  .battleSheet {
+    padding: 10px;
+    gap: 7px;
+  }
+  #fightFilm {
+    height: 24vh;
+  }
+  .combatRolls section {
+    gap: 4px;
+    padding: 7px;
+  }
+}
+
+.jewel {
+  height: 23px;
+  width: 23px;
+  vertical-align: middle;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px #0a1128b0);
+}
+.framed {
+  position: relative;
+  width: min(100% - 18px, 395px);
+  margin: 10px auto;
+}
+.framed .mount {
+  position: absolute;
+  border: 0;
+  background: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+.framed .mount:hover .jewel {
+  transform: scale(1.25);
+}
+.mountR,
+.mountI {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.mountR {
+  top: -13px;
+}
+.mountI {
+  bottom: -12px;
+}
+.mountA,
+.mountW {
+  top: 49%;
+  transform: translateY(-50%);
+}
+.mountA {
+  right: -12px;
+}
+.mountW {
+  left: -12px;
+}
+.mount.filled {
+  filter: drop-shadow(0 0 4px #fff08a);
+}
+.mount.filled::after {
+  content: '✓';
+  position: absolute;
+  color: white;
+  font: bold 14px Arial;
+  text-shadow: 1px 2px #141532;
+}
+.framed .statCard {
+  width: 100%;
+  max-width: none;
+}
+.framed .cardName {
+  padding-top: 3.4cqw;
+}
+.framed .traits {
+  padding-inline: 5cqw;
+}
+.rackLink {
+  color: #ffd998;
+  background: #1b2540;
+  padding: 8px;
+}
+.rack {
+  display: grid;
+  grid-template-columns: 1fr minmax(245px, 35%) 1fr;
+  gap: 18px;
+  align-items: center;
+}
+.boxR,
+.boxI {
+  grid-column: 2;
+}
+.boxW {
+  grid-column: 1;
+  grid-row: 2;
+}
+.boxA {
+  grid-column: 3;
+  grid-row: 2;
+}
+.rackHero {
+  grid-column: 2;
+  grid-row: 2;
+}
+.rackHero .mount {
+  pointer-events: none;
+}
+.mountBox {
+  padding: 10px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  background: #0e19347d;
+  border: 1px dashed #af936b;
+  border-radius: 12px;
+}
+.slotLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+}
+.itemFace {
+  padding: 5px;
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+}
+.itemFace b {
+  color: #ffd99d;
+  font-size: 16px;
+}
+.itemFace p {
+  font-size: 12px;
+  margin: 3px 0;
+}
+.rackArt {
+  width: 30%;
+  max-width: 84px;
+}
+.equipmentCard {
+  padding: 0;
+  gap: 0;
+  background: #ffefc8;
+}
+.equipmentTitle {
+  background: linear-gradient(110deg, #5f172c, #b6323b, #570f26);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  color: white;
+  font-size: 21px;
+  padding: 12px 16px;
+  text-shadow: 1px 2px #0006;
+}
+.equipA .equipmentTitle {
+  background: linear-gradient(100deg, #12362e, #347651);
+}
+.equipI .equipmentTitle {
+  background: linear-gradient(100deg, #142c56, #2477ad);
+}
+.equipW .equipmentTitle {
+  background: linear-gradient(100deg, #743307, #db8c22);
+}
+.equipmentTitle span {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #ffe09b;
+}
+.gearPicture {
+  background:
+    repeating-conic-gradient(#ffbd4d0a 0 12deg, #0c09301f 12deg 24deg),
+    radial-gradient(ellipse at 52% 65%, #895024, #412034 55%, #16142a);
+  border-block: 1px solid #ffd473;
+}
+.equipmentCard .slotLine {
+  justify-content: center;
+  background: linear-gradient(#ffec99, #efbc61);
+  padding: 4px;
+}
+.equipmentCard p {
+  padding: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+aside .equipmentCard .miniArt {
+  height: clamp(90px, 13vh, 170px);
+}
+@media (max-width: 1060px) {
+  .fullRack .rack {
+    gap: 10px;
+  }
+  .boxA .itemFace,
+  .boxW .itemFace {
+    flex-direction: column;
+  }
+}
+
+.attr > span,
+.attr .dice {
+  flex-wrap: nowrap;
+}
+.attr .die {
+  width: 4.9cqw;
+  height: 4.9cqw;
+}
+.attr .extraDice .die {
+  width: 4.8cqw;
+  height: 4.8cqw;
+}
+.illustration .attributes {
+  gap: 0.9cqw;
+  right: 2.5%;
+  width: 46%;
+}
+.illustration .vitals {
+  right: 5cqw;
+}
+.illustration .attr {
+  padding: 0.66cqw 1.8cqw;
+  min-height: 6.8cqw;
+}
+.attr > span:has(.dice .die:nth-child(3)):has(.extraDice .die:nth-child(3)) .die {
+  width: 3.9cqw;
+}
+.illustration {
+  min-height: 47cqw;
+}
+#refBody .framed {
+  max-width: 280px;
+}
+.duel .framed {
+  max-width: 44vh;
+}
+button .paper {
+  pointer-events: none;
+}

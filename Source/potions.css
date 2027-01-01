@@ -1,0 +1,639 @@
+/* Party portraits in the potion confirmation window */
+#popup.bottlePrompt {
+  width: min(94vw, 790px);
+  max-height: 94dvh;
+  padding: clamp(12px, 2.5vw, 24px);
+  border-radius: 13px;
+  color: #fff7dd;
+}
+#popup.bottlePrompt .title {
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+}
+#popup.bottlePrompt .title h2 {
+  font: 400 clamp(25px, 4vw, 33px)/1.05 var(--display);
+  color: #ffe6a4;
+}
+#popup.bottlePrompt > .stack {
+  gap: 12px;
+}
+.brewIntro {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.brewIntro p,
+#brewPreview {
+  color: white;
+  line-height: 1.29;
+  font-size: 16px;
+  margin: 0;
+}
+.brewFrom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-width: 39%;
+}
+.brewFrom .brewOwner {
+  height: 70px;
+  width: 67px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px #040822);
+}
+.brewFrom h3,
+.brewList h3 {
+  margin: 0;
+  font: 400 20px/1.14 var(--display);
+  color: #fff2d4;
+}
+.brewFrom small,
+.brewFrom span {
+  color: #f2d6ff;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.brewList h3 {
+  font-size: 17px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #ffe198;
+  margin-bottom: 7px;
+}
+#brewTargets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 8px;
+}
+#brewTargets .brewHero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  position: relative;
+  flex: 1 1 0;
+  max-width: 222px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 9px 4px;
+  text-align: center;
+  line-height: 1.1;
+  text-transform: none;
+  white-space: normal;
+  letter-spacing: normal;
+  text-shadow: 0 1px 2px #010725;
+  background: radial-gradient(ellipse at top, #425285, #162345 85%);
+  border: 2px solid #586fa3;
+  border-radius: 10px;
+  color: white;
+  box-shadow: 0 2px 5px #01072080;
+  touch-action: manipulation;
+}
+#brewTargets .brewHero:hover:enabled {
+  border-color: #abdcff;
+}
+#brewTargets .brewHero:focus-visible {
+  outline: 3px solid #9df3ff;
+  outline-offset: 1px;
+}
+#brewTargets .brewHero[aria-pressed='true'] {
+  background: radial-gradient(ellipse at top, #4e73a0, #242d50 86%);
+  border-color: #ffd56c;
+  box-shadow:
+    inset 0 0 19px #ffd67933,
+    0 2px 8px #080918;
+}
+#brewTargets .brewHero[aria-pressed='true']:after {
+  content: '✓';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  border-radius: 50%;
+  width: 21px;
+  height: 21px;
+  font: 900 16px/21px system-ui;
+  text-align: center;
+  background: #ffdd7e;
+  color: #291642;
+  text-shadow: none;
+}
+#brewTargets .brewHero:disabled {
+  opacity: 1;
+  cursor: default;
+  filter: none;
+  background: #181c37;
+  border-color: #494860;
+}
+#brewTargets .brewHero:disabled .brewPortrait {
+  opacity: 0.68;
+}
+#brewTargets .brewPortrait {
+  height: clamp(80px, 14dvh, 124px);
+  width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(1px 3px 4px #080c23);
+}
+#brewTargets .brewHero b {
+  font: 400 clamp(16px, 2.4vw, 20px)/1.1 var(--display);
+  color: #fff1c9;
+  text-wrap: balance;
+}
+#brewTargets .brewHealth {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 400 18px/1.1 var(--display);
+  white-space: nowrap;
+  color: #fff;
+}
+.brewHealth span {
+  color: #ff8292;
+  font: 700 17px/1 system-ui;
+}
+.brewBad {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.brewBad > span,
+#brewTargets em {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #ffdadd;
+  font: 400 14px/1.15 var(--display);
+}
+.brewBad .brewIcon {
+  height: 22px;
+  width: 22px;
+  object-fit: contain;
+}
+.brewBad .brewClear {
+  color: #b1dfd6;
+}
+#brewTargets em {
+  color: #ffb7a2;
+}
+#brewPreview {
+  background: #0e162ca8;
+  border-radius: 7px;
+  text-align: center;
+  padding: 9px;
+  color: #ffe6a2;
+}
+.brewEnd .buttons {
+  display: grid;
+  grid-template-columns: minmax(82px, 1fr) 2fr;
+  gap: 9px;
+  margin-top: 10px;
+}
+#popup.bottlePrompt .brewEnd button {
+  min-height: 46px;
+  font: 400 19px/1.1 var(--display);
+  padding: 6px 8px;
+}
+@media (max-width: 660px), (max-height: 480px) {
+  .brewIntro {
+    display: block;
+  }
+  .brewIntro p {
+    margin-top: 5px;
+  }
+  .brewFrom .brewOwner {
+    height: 52px;
+    width: 54px;
+  }
+  #popup.bottlePrompt > .stack {
+    gap: 10px;
+  }
+  #brewTargets {
+    gap: 6px;
+  }
+  #brewTargets .brewHero {
+    display: grid;
+    grid-template-columns: min(17vw, 64px) 1fr auto;
+    grid-template-rows: auto auto;
+    grid-template-areas: 'icon name hp' 'icon state state';
+    flex-basis: 100%;
+    max-width: 100%;
+    padding: 6px 10px 6px 4px;
+    text-align: left;
+    gap: 3px 7px;
+  }
+  #brewTargets .brewPortrait {
+    grid-area: icon;
+    height: clamp(48px, 7.8dvh, 68px);
+  }
+  #brewTargets .brewHero b {
+    grid-area: name;
+    font-size: 18px;
+    align-self: end;
+  }
+  #brewTargets .brewHealth {
+    grid-area: hp;
+    align-self: end;
+    font-size: 16px;
+  }
+  #brewTargets .brewBad {
+    grid-area: state;
+    justify-content: flex-start;
+    align-self: start;
+    gap: 3px 9px;
+  }
+  #brewTargets em {
+    grid-column: 2/-1;
+    justify-self: start;
+  }
+  #brewTargets .brewHero[aria-pressed='true']:after {
+    top: 3px;
+    left: 3px;
+    right: auto;
+    width: 18px;
+    height: 18px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .brewIntro p,
+  #brewPreview {
+    font-size: 15px;
+  }
+}
+@media (max-height: 480px) and (min-width: 600px) {
+  #popup.bottlePrompt {
+    width: min(96vw, 915px);
+    padding: 10px 14px;
+  }
+  #popup.bottlePrompt > .stack {
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    column-gap: 16px;
+  }
+  #popup.bottlePrompt .title {
+    padding-bottom: 5px;
+    margin-bottom: 6px;
+  }
+  .brewList {
+    grid-area: 1/2/3/3;
+    align-self: start;
+    max-height: calc(93dvh - 78px);
+    overflow: auto;
+    padding: 2px 4px;
+  }
+  .brewEnd {
+    align-self: end;
+  }
+  #brewTargets .brewPortrait {
+    height: 45px;
+  }
+  #brewTargets .brewHero {
+    grid-template-columns: 50px 1fr auto;
+  }
+  .brewFrom .brewOwner {
+    height: 48px;
+  }
+  #brewTargets .brewHero b {
+    font-size: 16px;
+  }
+  .brewEnd .buttons {
+    margin-top: 7px;
+  }
+}
+@media (max-width: 370px) {
+  #brewTargets .brewHero {
+    grid-template-columns: 46px 1fr auto;
+    gap: 4px;
+  }
+  #brewTargets .brewHero b,
+  #brewTargets .brewHealth {
+    font-size: 15px;
+  }
+}
+
+.statCard .ability .granted {
+  display: block;
+  margin-top: 1px;
+  color: #6e3556;
+  font: 400 0.84em/1.1 var(--display);
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: normal;
+}
+.statCard button.ability.active .granted {
+  color: inherit;
+}
+.phone .sheetTop button.cancelAim {
+  flex: 1;
+  color: #fff4bf;
+  white-space: normal;
+}
+
+/* Only gray the figure. The colored counters must remain readable. */
+#rail .portrait:not(.fallen) .counterIcons img {
+  filter: none;
+}
+#rail .portrait.spent > img,
+#mission #consulRail button.troop.spent > img,
+.person.spent > img,
+#brewTargets .turnDone .brewPortrait,
+.statCard.turnDone .miniArt {
+  -webkit-filter: grayscale(100%) brightness(0.85);
+  filter: grayscale(100%) brightness(0.85);
+}
+#rail .portrait.spent,
+#mission #consulRail button.troop.spent {
+  border-color: #b7c1cc;
+  background: linear-gradient(#585e6a, #171d25);
+}
+#rail .portrait.spent .turnMark {
+  display: grid;
+  background: #243346;
+  color: #fff;
+  border: 2px solid #ebf6ff;
+  width: clamp(17px, 2.6vw, 23px);
+  height: auto;
+}
+.statCard .turnDoneText {
+  font: 400 5cqw/1.3 var(--display);
+  text-align: center;
+  color: #fff;
+  background: #374555;
+  padding-block: 3px;
+}
+
+@media (max-width: 660px) and (min-height: 481px) {
+  #brewTargets:has(.brewHero:nth-child(4)) .brewPortrait {
+    height: 48px;
+  }
+  #brewTargets:has(.brewHero:nth-child(4)) .brewHero {
+    padding-block: 4px;
+  }
+}
+#verdict .clashCounters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+}
+.clashCounters span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #131b32;
+  border: 1px solid #a8bad5;
+  border-radius: 6px;
+  color: #fff;
+  padding: 2px 6px 2px 2px;
+  font: 14px/1.1 system-ui;
+}
+.clashCounters .counterIcon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.clashCounters .applied {
+  border-color: #ffda7c;
+  color: #ffe4a8;
+}
+.clashCounters .resisted {
+  border-style: dashed;
+  color: #c9deff;
+}
+#fight .battleSheet {
+  overflow: auto;
+}
+@media (max-height: 480px) {
+  .clashCounters span {
+    font-size: 12px;
+  }
+  .clashCounters .counterIcon {
+    height: 16px;
+    width: 16px;
+  }
+}
+
+/* A strip of real counters for each model, including on spent portraits. */
+#rail .portrait .counterIcons {
+  --h: clamp(46px, 8.5vh, 106px);
+  display: grid;
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 1px;
+  width: min(calc(100% - 21px), calc(var(--cols) * min(24px, var(--h) / var(--rows))));
+  height: min(var(--h), calc(var(--rows) * 24px));
+  align-items: center;
+  justify-items: center;
+  top: 2px;
+}
+.phone #rail .portrait .counterIcons {
+  --h: 36px;
+}
+.phone.sideways #rail .portrait .counterIcons {
+  --h: 34px;
+}
+#rail .portrait .counterIcons img.counterIcon {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  object-fit: contain;
+  background: #131528;
+  border: 0;
+  border-radius: 3px;
+  transform: none;
+  filter: none;
+}
+.person .counterIcons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 3px;
+}
+.person .counterIcons img.counterIcon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  filter: none;
+}
+
+/* Keep the portrait visible beside a stack of counters, including in a five-hero party. */
+.phone #rail .portrait:has(.counterIcon:nth-child(3)) > img {
+  object-position: 33% center;
+}
+.phone #rail .portrait:has(.counterIcon:nth-child(4)) > img {
+  object-position: 12% center;
+}
+.phone #rail:has(.portrait:nth-child(4)) .portrait b {
+  min-height: 0;
+  padding: 2px 1px 1px;
+  font-size: 11px;
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+.phone.sideways #rail:has(.portrait:nth-child(4)) .portrait b {
+  display: none;
+}
+.statCard > .counterIcons {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7cqw;
+  padding: 3px 2px;
+  background: #152038;
+  color: #fff;
+}
+.statCard > .counterIcons img.counterIcon {
+  width: min(7cqw, 25px);
+  height: min(7cqw, 25px);
+  object-fit: contain;
+  filter: none;
+  border-radius: 3px;
+  background: #09142e;
+  border: 1px solid #ffd479;
+}
+
+#side .turnTools:has(.runButton) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 6px;
+}
+#side:has(#peek) .turnTools {
+  display: none;
+}
+#side .turnTools .runButton {
+  background: linear-gradient(#155e81, #103253);
+  border-color: #81dcfc;
+  color: #fff;
+  min-width: 0;
+}
+#side .turnTools .runButton:enabled:hover {
+  filter: brightness(1.2);
+}
+#side .turnTools .runButton:disabled {
+  opacity: 1;
+  filter: none;
+  background: #1b2335;
+  color: #b7bfd2;
+  border-color: #454e63;
+}
+#side .turnTools .runButton.running {
+  color: #a8f1ff;
+  background: #123650;
+  border-color: #548fac;
+}
+.phone #side .turnTools:has(.runButton) button {
+  min-height: 37px;
+  min-width: 0;
+  padding: 5px 3px;
+  font-size: clamp(13px, 3.7vw, 16px);
+  white-space: normal;
+}
+.runPreview {
+  display: flex;
+  gap: 8px;
+  margin: 15px 0;
+  flex-wrap: wrap;
+}
+.runPreview b {
+  flex: auto;
+  font: 400 22px/1.25 var(--display);
+  color: #b4edff;
+  border: 1px solid #6292c6;
+  border-radius: 7px;
+  padding: 9px;
+  background: #0d1934;
+  text-align: center;
+}
+.runPreview b:first-child {
+  color: #ffe0a0;
+}
+
+#side .turnTools:has(.unpick) {
+  grid-template-columns: 1fr 0.93fr 1fr;
+  align-items: stretch;
+}
+#side .turnTools:has(.unpick) button {
+  line-height: 1.08;
+  min-width: 0;
+  white-space: normal;
+  padding-inline: 3px;
+}
+#side .turnTools .unpick {
+  color: white;
+  background: linear-gradient(#424e6c, #202941);
+  border-color: #becdf2;
+}
+#side .turnTools .unpick:hover {
+  border-color: #fff5b9;
+  filter: brightness(1.18);
+}
+
+/* The compact action sheet already displays the named, tappable conditions above the skills. */
+.phone
+  #side:not(.spread).usingCard
+  .stack:has(> .cardRack ~ div > .tag.harm)
+  > .cardRack
+  .statCard
+  > .counterIcons {
+  display: none;
+}
+
+.bossReport,
+.bossWave,
+.metal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bossReport > img {
+  width: 28%;
+  max-height: 122px;
+  object-fit: contain;
+}
+.bossReport b,
+.bossWave b {
+  color: #ffe5ac;
+}
+.bossReport p {
+  margin: 5px 0;
+}
+.bossWave,
+.metal {
+  padding: 5px 8px;
+  background: #121d36;
+  border: 1px solid #54698d;
+  border-radius: 8px;
+}
+.bossWave img {
+  width: 42px;
+  height: 44px;
+  object-fit: contain;
+}
+.bossWave span {
+  margin-left: auto;
+  text-align: right;
+  color: #b9e6ff;
+  font-size: 14px;
+}
+.metal {
+  cursor: pointer;
+  min-height: 42px;
+}
+.metal:has(:checked) {
+  border-color: #ffe5ac;
+  background: #2b4563;
+}
+.metal input {
+  width: 20px;
+  height: 20px;
+}

@@ -1,0 +1,130 @@
+/* Box contents, deck totals and the equipment library */
+.inventoryTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#popup .inventoryTabs button {
+  font: 400 clamp(16px,2vw,21px)/1.12 var(--display);
+  padding: 10px 5px;
+}
+#popup .inventoryTabs .active {
+  background: linear-gradient(#ffe29c,#e6a745);
+  color: #341a11;
+  border-color: #fff0bf;
+  text-shadow: none;
+}
+.boxDeckInfo, .deckPreview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  row-gap: 3px;
+  color: #ddeaff;
+  line-height: 1.2;
+}
+.boxDeckInfo { padding-top: 4px; justify-content: space-between; }
+.boxDeckInfo b, .deckPreview b {
+  font: 400 clamp(18px,2.1vw,21px)/1.2 var(--display);
+  color: #ffe29e;
+}
+.deckPreview {
+  background: linear-gradient(100deg,#352138,#121d39);
+  border: 1px solid #a98455;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+.deckPreview img { width: 25px; height: 32px; object-fit: contain; }
+.deckPreview span { margin-left: auto; font-size: 16px; }
+.boxDeckInfo span { font-size: 16px; color: #c4d8f6; }
+#popup details.boxDeck {
+  border: 1px solid #475880;
+  background: #101d39;
+  padding: 0;
+  margin: 8px 0 0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+#popup .boxDeck summary {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  align-items: center;
+  list-style: none;
+  padding: 6px 13px 6px 9px;
+  background: linear-gradient(115deg,#253d63,#15213e);
+  cursor: pointer;
+}
+.boxDeck summary::-webkit-details-marker { display: none; }
+#popup .boxDeck summary::after {
+  content: '';
+  border: solid #ffdf93;
+  border-width: 0 2px 2px 0;
+  width: 8px;
+  height: 8px;
+  transform: rotate(-45deg);
+  flex: none;
+}
+#popup .boxDeck[open] summary::after { transform: rotate(45deg); }
+#popup .boxDeck summary img { height: 48px; width: 48px; object-fit: contain; }
+.boxDeck summary span { flex: 1; color: #ffefc6; }
+.boxDeck summary b { font: 400 20px/1.12 var(--display); }
+.boxDeck summary small { display: block; font: 500 16px/1.12 var(--body); color: #c9dcf8; }
+.boxDeck summary em { font: 400 16px var(--display); color: #d7d5ea; margin-right: 6px; }
+.boxDeck summary em.used { color: #89f4c4; }
+.boxCardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(220px,100%),1fr));
+  gap: 4px 18px;
+  padding: 7px 11px;
+}
+.boxCardGrid > div {
+  display: flex; align-items: center; gap: 9px; line-height: 1.15;
+  padding: 4px 0; font-size: 16px;
+}
+.boxCardGrid img { width: 40px; height: 40px; object-fit: contain; }
+.boxCardGrid b { color: #ffe7a3; }
+.deckScope, .deckScope label, #popup .deckGroup h3 {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+}
+.deckScope label { font: 400 18px var(--display); color: #cadeff; }
+.deckScope select { flex: 1; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.deckScope b { margin-left: auto; color: #ffe8a3; white-space: nowrap; font: 400 19px var(--display); }
+#popup .deckGroup h3 {
+  margin: 0 0 10px;
+  padding: 6px 0;
+  font: 400 22px/1.08 var(--display);
+  color: #ffdf99;
+  border-block: 1px solid #f7e7bb47;
+}
+.deckGroup h3 img { width: 40px; height: 41px; object-fit: contain; }
+.deckGroup h3 small { margin-left: auto; color: #bad3f6; font: 400 17px var(--display); white-space: nowrap; }
+.deckGroup .gallery button { text-align: center; overflow-wrap: anywhere; }
+.deckGroup .gallery img { height: 108px; object-fit: contain; }
+.gearSource {
+  text-align: center;
+  padding: 5px;
+  font: 400 16px/1.12 var(--display);
+  background: #edce89;
+  color: #502b21;
+}
+@media (max-width: 660px) {
+  .deckPreview { gap: 2px 8px; }
+  .deckPreview img { height: 23px; width: 18px; }
+  .deckPreview span { margin-left: 0; font-size: 15px; }
+  .deckScope { gap: 6px; }
+  .deckScope label { flex: 1; }
+  .deckScope label span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .deckScope select { width: 0; font-size: 16px; }
+  .deckScope b { font-size: 16px; }
+  .deckGroup .gallery img { height: 82px; }
+  #popup .deckGroup h3 { font-size: 18px; gap: 7px; }
+  .deckGroup h3 img { width: 29px; height: 33px; }
+  .deckGroup h3 small { font-size: 15px; }
+  #popup .boxDeck summary { gap: 6px; padding-inline: 6px 12px; }
+  #popup .boxDeck summary img { width: 36px; height: 40px; }
+  .boxDeck summary b { font-size: 18px; }
+  .boxDeck summary small, .boxDeck summary em { font-size: 15px; }
+  .boxDeck summary em { max-width: 55px; text-align: right; }
+  .boxCardGrid img { width: 35px; height: 35px; }
+}

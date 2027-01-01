@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="local.dungeon.explore" android:versionCode="927" android:versionName="0.9.26">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+  <application android:label="Dungeon Explore" android:icon="@mipmap/dungeon"
+      android:roundIcon="@mipmap/dungeon" android:allowBackup="false"
+      android:enableOnBackInvokedCallback="true" android:usesCleartextTraffic="false"
+      android:theme="@style/Dungeon" android:hardwareAccelerated="true">
+    <activity android:name=".GameActivity" android:exported="true"
+        android:launchMode="singleTask" android:resizeableActivity="true"
+        android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|keyboard|uiMode|screenLayout|density"
+        android:windowSoftInputMode="adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

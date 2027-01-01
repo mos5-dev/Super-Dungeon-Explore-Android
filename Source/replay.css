@@ -1,0 +1,77 @@
+/* Only the whole sheet scrolls. Each page owns one defense. */
+#fight .battleSheet > * {
+  flex-shrink: 0;
+}
+#fight .battleSheet {
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+.battleSheet.overview :is(#fightFilm, .combatRolls, #verdict),
+.battleSheet:not(.overview) .fightSummary {
+  display: none !important;
+}
+#fight .battleSheet.overview {
+  display: flex;
+  height: auto;
+}
+.fightSummary h3 {
+  margin: 8px 0 14px;
+  text-align: center;
+}
+.targetGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+  gap: 7px;
+}
+.targetGrid button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  background: #0c1c39;
+  padding: 6px;
+  line-height: 1.1;
+}
+.targetGrid b,
+.backlashHit {
+  display: block;
+  color: #99ebff;
+  margin-top: 4px;
+}
+.targetGrid .hit b {
+  color: #ffa67e;
+}
+#fight .combatFoot {
+  position: sticky;
+  bottom: 0;
+  background: #122443;
+  padding: 5px 1px;
+  z-index: 1;
+  gap: 6px;
+}
+#fight .combatFoot button {
+  min-width: 0;
+  padding-inline: 11px;
+}
+#fight .combatFoot #holdNotice {
+  flex: 1;
+  text-align: center;
+}
+#fight .combatRolls {
+  overflow: visible;
+}
+#fight .combatRolls section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#fight .combatRolls .rolls {
+  flex-wrap: wrap;
+}
+#fight .battleSheet #verdict .backlashHit {
+  color: #ffc469;
+  font-size: 18px;
+}
+.phone.sideways #fight .battleSheet:not(.overview) {
+  height: auto;
+  grid-template-rows: auto minmax(110px, auto) auto auto;
+}

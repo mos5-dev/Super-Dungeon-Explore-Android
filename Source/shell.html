@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121b35"><meta name="mobile-web-app-capable" content="yes">
+<title>Super Dungeon Explore · Android v__VERSION__</title>
+<style>/*STYLE*/</style></head>
+<body>
+<header id="hud"></header>
+<main>
+<section id="stage" aria-label="Dungeon map">
+<div id="mapBar">
+ <span id="mapRound"></span>
+ <span class="mapHint">Drag to pan · Tap a model to inspect</span>
+ <button class="primary" id="backToRoll" data-do="returnInitiative"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m10 5-7 7 7 7M3 12h18"/></svg>Return to initiative</button>
+</div>
+<canvas id="world" aria-hidden="true"></canvas><small id="warning" hidden>WebGL unavailable · static preview</small>
+<canvas id="board" aria-label="Dungeon board. Select a portrait or piece, then choose a highlighted square."></canvas>
+<div id="trackerTile" inert></div><nav id="rail" aria-label="Adventuring party"></nav>
+<div id="mission"></div>
+
+<div id="tip" hidden></div>
+</section>
+<aside id="side"></aside>
+<aside id="rangePanel" aria-label="Attack range" hidden></aside>
+</main>
+<footer id="history"></footer>
+<section id="initiative" role="dialog" aria-modal="true" aria-labelledby="initTitle" tabindex="-1" hidden></section>
+<div id="guideTip" hidden></div>
+<div id="fight" role="dialog" aria-modal="true" aria-label="Combat results" hidden></div>
+<dialog id="popup"></dialog>
+<script>/*APP*/</script>
+</body></html>

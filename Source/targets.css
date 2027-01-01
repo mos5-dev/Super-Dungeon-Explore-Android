@@ -1,0 +1,99 @@
+/* Character choices share the party rail artwork. Only the image goes gray. */
+.targetLabel {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  min-width: 0;
+  line-height: 1.15;
+}
+.targetLabel > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+img.targetPortrait {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border: 1px solid #d3af69;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 48% 38%, #4073ab, #102244 72%);
+  box-shadow: 0 1px 3px #090d2480;
+}
+img.targetPortrait.spent {
+  -webkit-filter: grayscale(100%);
+  filter: grayscale(100%);
+}
+.previewGear .targetLabel {
+  width: 100%;
+}
+.previewGear .targetPortrait {
+  width: 46px;
+  height: 46px;
+  border-radius: 9px;
+  padding: 1px;
+}
+.previewGear .targetLabel b {
+  display: block;
+  color: #fff1cf;
+  line-height: 1.1;
+  margin-bottom: 3px;
+}
+.previewGear .targetLabel > span > span {
+  display: block;
+  line-height: 1.15;
+}
+#side button.targetChoice {
+  padding: 5px 9px;
+  flex-shrink: 0;
+}
+#side .targetChoice .targetLabel {
+  min-height: 34px;
+}
+#side .targetChoice img {
+  width: 34px;
+  height: 34px;
+}
+.aimFocus b:has(.targetPortrait) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.aimFocus .targetPortrait {
+  width: 29px;
+  height: 29px;
+}
+.aimNote .aimAlly {
+  display: inline-block;
+  white-space: nowrap;
+}
+.aimNote .targetPortrait {
+  width: 20px;
+  height: 20px;
+  margin-right: 3px;
+  border: 0;
+  box-shadow: none;
+}
+#side .spawnChoices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.spawnChoices button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.spawnChoices button span {
+  display: block;
+  float: none;
+  margin-top: 2px;
+}
+.spawnChoices .targetPortrait {
+  width: 33px;
+  height: 33px;
+}

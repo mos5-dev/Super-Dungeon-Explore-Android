@@ -1,0 +1,202 @@
+/* Keep the board open until the player explicitly asks to review the roll. */
+#side:has(.aimPanel) .sheetTop {
+  display: none;
+}
+#side:has(.aimPanel) > .stack {
+  padding: 4px 6px;
+  overflow-x: hidden;
+}
+.aimPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 5px;
+  color: #fff7de;
+}
+.aimName,
+.aimFocus,
+.aimButtons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.aimName {
+  border-bottom: 1px solid #ad884d;
+  padding-bottom: 7px;
+}
+.aimName h3 {
+  font: 400 clamp(21px, 2.4vw, 28px)/1 var(--display);
+  color: #ffe39b;
+  margin: 0;
+}
+.aimName b,
+.aimFocus span {
+  font-size: 16px;
+  flex: none;
+  color: #ffdc84;
+}
+.aimReadout {
+  display: grid;
+  gap: 6px;
+}
+.aimFocus b {
+  font-size: 18px;
+  line-height: 1.1;
+  color: #fff;
+}
+.aimNote {
+  line-height: 1.25;
+  color: #bcdbff;
+  font-size: 16px;
+}
+.aimNote strong {
+  color: #ffdd92;
+}
+.aimNote .aimRisk {
+  display: block;
+  color: #fff;
+  background: #981739;
+  border-left: 3px solid #ff718e;
+  border-radius: 3px;
+  padding: 4px 7px;
+  line-height: 1.15;
+}
+.aimButtons {
+  display: grid;
+  grid-template-columns: minmax(84px, 1fr) minmax(145px, 1.65fr);
+}
+.aimButtons button {
+  min-height: 44px;
+  font-size: 17px;
+  touch-action: manipulation;
+}
+.aimButtons button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.aimExplain {
+  margin-top: 4px;
+  border-top: 1px solid #657594;
+  padding: 12px 0;
+  color: #c8dcf8;
+}
+.aimExplain b {
+  color: #ffdf91;
+}
+.aimExplain p {
+  color: #fff;
+  padding: 7px 0;
+}
+.phone .aimPanel {
+  padding: 3px;
+  gap: 8px;
+}
+.phone .aimName h3 {
+  font-size: 22px;
+}
+.phone .aimName b,
+.phone .aimFocus span {
+  font-size: 15px;
+}
+.phone .aimExplain {
+  display: none;
+}
+.phone .aimReadout {
+  gap: 5px;
+}
+.phone .aimButtons {
+  position: sticky;
+  bottom: 0;
+  background: #132744;
+}
+.phone .aimName {
+  flex-wrap: wrap;
+  row-gap: 3px;
+}
+@media (max-width: 380px) {
+  .phone .aimPanel {
+    gap: 6px;
+  }
+  .phone .aimNote {
+    font-size: 14px;
+  }
+  .phone .aimName b {
+    font-size: 14px;
+  }
+}
+.phone .aimNote {
+  font-size: 15px;
+}
+.phone .aimFocus b {
+  font-size: 16px;
+}
+.phone:not(.sideways) main:has(.aimPanel) {
+  grid-template-rows: minmax(0, 1fr) 190px;
+}
+.phone.sideways .aimButtons {
+  grid-template-columns: 1fr 1.7fr;
+}
+.phone.sideways .aimButtons button {
+  white-space: normal;
+  padding-inline: 4px;
+}
+.phone.sideways .aimName h3 {
+  font-size: 19px;
+}
+.phone.sideways .aimName b {
+  font-size: 14px;
+}
+#popup.reviewStrike[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: 94dvh;
+  overflow: hidden;
+  gap: 10px;
+}
+#popup.reviewStrike > .title {
+  flex: none;
+  margin: 0;
+}
+#popup.reviewStrike > .stack {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 10px;
+}
+#popup.reviewStrike > .stack > .attackScroll {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c29853 #152246;
+  padding: 1px 4px;
+}
+.attackScroll > * {
+  flex: none;
+}
+#popup.reviewStrike > .stack > :is(.split, .buttons) {
+  flex: none;
+}
+#popup.reviewStrike > .stack > .buttons button {
+  flex: 1 1 auto;
+  min-height: 42px;
+  padding: 7px;
+}
+@media (max-height: 480px) {
+  #popup.reviewStrike[open],
+  #popup.reviewStrike > .stack {
+    gap: 5px;
+  }
+  #popup.reviewStrike[open] {
+    padding: 6px 10px;
+    max-height: 97dvh;
+  }
+  #popup.reviewStrike > .title {
+    padding: 1px 6px;
+  }
+}

@@ -1,0 +1,55 @@
+/* Enamelled affinity seals for the Hero and Consul setup screens. */
+#popup .clanPanel {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));
+  gap:9px;
+  padding:7px 9px 10px;
+}
+#popup .clanPanel .clanChip {
+  --jewel:#b35222;
+  --spark:#ffd676;
+  display:grid;
+  grid-template-columns:41px minmax(0,1fr) 16px;
+  align-items:center;
+  gap:10px;
+  min-height:58px;
+  width:100%;
+  padding:5px 9px 5px 6px;
+  margin:0;
+  text-align:left;
+  text-transform:none;
+  font:400 16px/1.16 var(--display);
+  color:#ffdc8f;
+  text-shadow:0 2px #1d0c24;
+  border:2px solid #efbd55;
+  border-radius:29px 9px 9px 29px;
+  box-shadow:0 2px #74361d,0 0 0 2px #210f1b,0 4px 5px #1004238c,inset 0 0 0 2px #231427,inset 0 3px #fff6;
+  background:linear-gradient(118deg,#fff1,transparent 40%),radial-gradient(ellipse at left,var(--jewel),transparent 75%),linear-gradient(#344767,#162341 46%,#101531 50%,#212341);
+}
+#popup .clanPanel .crestAir {--jewel:#07868d;--spark:#92fff6}
+#popup .clanPanel .crestWater {--jewel:#085acf;--spark:#89e1ff}
+#popup .clanPanel .crestFire {--jewel:#cb2623;--spark:#ffb26a}
+#popup .clanPanel .crestSpirit {--jewel:#28784c;--spark:#bbff99}
+#popup .clanPanel .crestVoid {--jewel:#692c9a;--spark:#e8acff}
+#popup .clanPanel .crestAmethyst {--jewel:#7832a1;--spark:#f0b3ff}
+#popup .clanPanel .crestCitrine {--jewel:#ae660b;--spark:#ffdc57}
+#popup .clanPanel .crestEmerald {--jewel:#096544;--spark:#87ffc9}
+#popup .clanPanel .crestRuby {--jewel:#b30a3b;--spark:#ff906c}
+#popup .clanPanel .crestSapphire {--jewel:#194ac9;--spark:#a0e8ff}
+#popup .clanSeal {
+  display:grid;
+  place-items:center;
+  height:41px;
+  border:2px solid #ffda7b;
+  border-radius:50%;
+  box-shadow:0 0 0 2px #381829,0 2px 4px #120924,inset 0 0 0 2px #211126,inset 0 4px 3px #fffffc76,inset 0 -4px 8px #160927;
+  background:radial-gradient(ellipse at 43% 13%,var(--spark),transparent 50%),linear-gradient(145deg,#1d153c,var(--jewel) 47%,#341735);
+}
+#popup .clanSeal svg {width:27px;height:27px;color:#fffad4;filter:drop-shadow(0 1px 1px #11081c)}
+#popup .clanWords>span:first-child {display:block;color:#f4e4c6;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+#popup .clanWords strong {font:700 18px/1.18 var(--rune);color:#fff7c7}
+#popup .clanBoon {font-size:15px;white-space:nowrap;color:#fff3da}
+#popup .clanBoon::before {content:"·";margin-right:4px;color:var(--spark)}
+#popup .clanNext {width:16px;height:21px;color:#e0902a;filter:drop-shadow(0 2px #130720)}
+#popup .clanPanel .clanChip:hover {filter:brightness(1.15)}
+#popup .clanPanel .clanChip:active {transform:translateY(2px)}
