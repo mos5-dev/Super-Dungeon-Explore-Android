@@ -1,54 +1,54 @@
 package local.dungeon.explore;
 
 import android.app.Activity;
-import android.app.PendingIntent;
-import android.content.BroadcastReceiver;
-import android.content.Context;
+import android.app.DownloadManager;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
-import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.SystemClock;
-import android.provider.Settings;
+import android.provider.MediaStore;
 import android.webkit.WebView;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
-import java.lang.ref.WeakReference;
 import java.util.Arrays;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-/** Activity-owned updater. All state changes and WebView callbacks happen on the main thread. */
+/** Verify a release privately, then let the user open it from the phone's Downloads app. */
 public final class GameUpdater {
+    static final int SAVE_APK = 1729;
     private static final String LINK = "https://appassets.androidplatform.net/game/update/";
-    private static final String RESULT = "local.dungeon.explore.UPDATE_RESULT";
-    private static WeakReference<GameUpdater> current = new WeakReference<>(null);
-
+    private static final String APK_TYPE = "application/vnd.android.package-archive";
     private final Activity activity;
     private final WebView web;
     private final PackageManager packages;
     private final File cache;
+    private final ContentResolver resolver;
+    private final SharedPreferences saved;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private Future<?> job;
     private UpdateRelease offer;
-    private int attempt, sessionId = -1;
+    private int attempt;
     private long checkedAt;
-    private boolean started, foreground, checking, manual, downloading, installing, settings;
-    private Intent pendingConfirmation;
-    private boolean confirming;
+    private boolean started, foreground, checking, manual, downloading, saving, choosing;
 
     GameUpdater(Activity activity, WebView web) {
         this.activity = activity;
         this.web = web;
         packages = activity.getPackageManager();
         cache = new File(activity.getCacheDir(), "apk-updates");
-        current = new WeakReference<>(this);
+        resolver = activity.getContentResolver();
+        saved = activity.getSharedPreferences("downloaded-release", Activity.MODE_PRIVATE);
     }
 
     void start() {
@@ -62,18 +62,7 @@ public final class GameUpdater {
 
     void resume() {
         foreground = true;
-        if (settings) {
-            settings = false;
-            installOrPrompt();
-        } else if (pendingConfirmation != null) {
-            confirm();
-        } else if (confirming) {
-            // Some installers close without reporting a cancellation until much later.
-            final int expected = sessionId;
-            web.postDelayed(() -> {
-                if (started && foreground && confirming && sessionId == expected) finish("ready");
-            }, 3000);
-        } else if (started && !installing && !downloading && !checking
+        if (started && !saving && !choosing && !downloading && !checking
                 && SystemClock.elapsedRealtime() - checkedAt > 15 * 60 * 1000L) {
             check(false);
         }
@@ -82,21 +71,28 @@ public final class GameUpdater {
     void close() {
         started = false;
         attempt++;
-        if (current.get() == this) current.clear();
         worker.shutdownNow();
     }
 
     // GameActivity only dispatches a top-level link tapped on the local game page.
     void onLink(String url) {
-        if (!started || !foreground || installing || settings) return;
-        if (url.equals(LINK + "check")) {
-            if (!downloading) check(true);
-        } else if (url.equals(LINK + "cancel")) {
-            cancelDownload();
-        } else if (!checking && !downloading && offer != null) {
-            if (url.equals(LINK + "download")) download();
-            if (url.equals(LINK + "install")) installOrPrompt();
-            if (url.equals(LINK + "settings")) openSettings();
+        if (!started || !foreground || saving || choosing || !url.startsWith(LINK)) return;
+        switch (url.substring(LINK.length())) {
+            case "check":
+                if (!downloading) check(true);
+                break;
+            case "cancel":
+                cancelDownload();
+                break;
+            case "download":
+                if (!checking && !downloading && offer != null) download();
+                break;
+            case "save":
+                if (!checking && !downloading && offer != null) save(null);
+                break;
+            case "downloads":
+                if (!checking && !downloading && offer != null) openDownloads();
+                break;
         }
     }
 
@@ -130,6 +126,19 @@ public final class GameUpdater {
         return new File(cache, update.sha256 + ".apk");
     }
 
+    // Only remember the last verified file we wrote. Never scan the user's Downloads directory.
+    private boolean alreadySaved(UpdateRelease update) {
+        String location = saved.getString(update.sha256, null);
+        if (location == null) return false;
+        try (InputStream in = resolver.openInputStream(Uri.parse(location))) {
+            if (in == null) return false;
+            update.verify(in);
+            return true;
+        } catch (IOException | RuntimeException missingOrChanged) {
+            return false;
+        }
+    }
+
     private void check(boolean explicit) {
         if (explicit) {
             manual = true;
@@ -148,15 +157,16 @@ public final class GameUpdater {
                 if (previous != null) {
                     for (File file : previous) if (!file.equals(keep)) file.delete();
                 }
-                boolean ready = keep != null && keep.length() == next.bytes;
+                boolean ready = next != null && alreadySaved(next);
+                boolean cached = keep != null && keep.length() == next.bytes;
                 post(id, () -> {
                     checking = false;
                     offer = next;
-                    show(next == null ? (manual ? "current" : "idle") : ready ? "ready" : "available");
+                    show(next == null ? (manual ? "current" : "idle") :
+                            ready ? "ready" : cached ? "cached" : "available");
                     manual = false;
                 });
             } catch (Exception unavailable) {
-                // A failed background check must never cover the game or block offline play.
                 post(id, () -> {
                     checking = false;
                     if (manual) show("offline");
@@ -181,28 +191,13 @@ public final class GameUpdater {
                 update.download(file, done -> post(id, () -> show("downloading", done)));
                 post(id, () -> {
                     downloading = false;
-                    if (foreground) installOrPrompt();
-                    else show("ready");
+                    if (foreground) save(null);
+                    else show("cached");
                 });
             } catch (IOException | RuntimeException failure) {
                 post(id, () -> { downloading = false; show("retry"); });
             }
         });
-    }
-
-    private void openSettings() {
-        if (packages.canRequestPackageInstalls()) {
-            installOrPrompt();
-            return;
-        }
-        try {
-            settings = true;
-            activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    Uri.parse("package:" + activity.getPackageName())));
-        } catch (RuntimeException unavailable) {
-            settings = false;
-            show("blocked");
-        }
     }
 
     @SuppressWarnings("deprecation")
@@ -218,14 +213,35 @@ public final class GameUpdater {
                 && Arrays.equals(installed.signatures, candidate.signatures);
     }
 
-    private void installOrPrompt() {
-        if (offer == null || installing || !foreground) return;
+    private String filename(UpdateRelease release) {
+        return "Dungeon-Explore-v" + release.version + ".apk";
+    }
+
+    // Android 8–9 and phones without a writable Downloads collection use the system Save dialog.
+    private void chooseDestination() {
+        if (!foreground) { show("cached"); return; }
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(APK_TYPE)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+                .putExtra(Intent.EXTRA_TITLE, filename(offer));
+        choosing = true;
+        try { activity.startActivityForResult(intent, SAVE_APK); }
+        catch (RuntimeException unavailable) { choosing = false; show("saveFailed"); }
+    }
+
+    void saveResult(Uri uri) {
+        if (!started || !choosing || offer == null) return;
+        choosing = false;
+        if (uri == null || !"content".equals(uri.getScheme())) { show("cached"); return; }
+        save(uri);
+    }
+
+    private void save(Uri destination) {
         final UpdateRelease update = offer;
         final File file = cached(update);
         if (file.length() != update.bytes) { show("retry"); return; }
-        if (!packages.canRequestPackageInstalls()) { show("permission"); return; }
         final int id = ++attempt;
-        installing = true;
+        saving = true;
         show("verifying");
         job = worker.submit(() -> {
             try {
@@ -233,107 +249,68 @@ public final class GameUpdater {
                 if (!matchesGame(file, update)) throw new IOException("Wrong game, version or signer");
             } catch (Exception invalid) {
                 if (!Thread.currentThread().isInterrupted()) file.delete();
-                post(id, () -> { installing = false; show("invalid"); });
+                post(id, () -> { saving = false; show("invalid"); });
                 return;
             }
-            stageInstall(id, file);
+            if (destination == null && Build.VERSION.SDK_INT < 29) {
+                post(id, () -> { saving = false; chooseDestination(); });
+                return;
+            }
+            try {
+                if (destination == null) {
+                    if (!alreadySaved(update)) publish(update, file);
+                } else {
+                    copyVerified(update, file, destination);
+                }
+                file.delete();
+                post(id, () -> { saving = false; show(destination == null ? "ready" : "saved"); });
+            } catch (IOException | RuntimeException failure) {
+                boolean space = file.getUsableSpace() < update.bytes;
+                post(id, () -> {
+                    saving = false;
+                    if (space) show("storage");
+                    else if (destination == null) chooseDestination();
+                    else show("saveFailed");
+                });
+            }
         });
     }
 
-    private void stageInstall(int id, File file) {
-        PackageInstaller installer = packages.getPackageInstaller();
-        PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
-                PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-        params.setAppPackageName(activity.getPackageName());
-        params.setSize(file.length());
-        if (Build.VERSION.SDK_INT >= 31) {
-            params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
+    private void copyVerified(UpdateRelease update, File file, Uri uri) throws IOException {
+        try (OutputStream out = resolver.openOutputStream(uri, "w")) {
+            if (out == null) throw new IOException("Cannot open destination");
+            update.copyVerified(file, out);
         }
-        int created = -1;
+        try (InputStream in = resolver.openInputStream(uri)) {
+            if (in == null) throw new IOException("Cannot check saved copy");
+            update.verify(in);
+        }
+    }
+
+    // Android 10+. IS_PENDING hides the APK from file managers until every byte is checked.
+    private void publish(UpdateRelease update, File file) throws IOException {
+        ContentValues row = new ContentValues();
+        row.put(MediaStore.MediaColumns.DISPLAY_NAME, filename(update));
+        row.put(MediaStore.MediaColumns.MIME_TYPE, APK_TYPE);
+        row.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+        row.put(MediaStore.MediaColumns.IS_PENDING, 1);
+        Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, row);
+        if (uri == null) throw new IOException("Cannot create download");
+        boolean complete = false;
         try {
-            created = installer.createSession(params);
-            try (PackageInstaller.Session session = installer.openSession(created);
-                 FileInputStream in = new FileInputStream(file);
-                 OutputStream out = session.openWrite("base.apk", 0, file.length())) {
-                byte[] block = new byte[65536];
-                for (int n; (n = in.read(block)) != -1;) {
-                    if (Thread.currentThread().isInterrupted()) throw new IOException("Activity closed");
-                    out.write(block, 0, n);
-                }
-                session.fsync(out);
-            }
-            final int staged = created;
-            activity.runOnUiThread(() -> {
-                if (!started || attempt != id || !foreground) {
-                    abandon(installer, staged);
-                    installing = false;
-                    if (started) show("ready");
-                    return;
-                }
-                try (PackageInstaller.Session session = installer.openSession(staged)) {
-                    sessionId = staged;
-                    // Android fills in the result extras. Limit the mutable intent to our private receiver.
-                    Intent callback = new Intent(activity, Result.class).setAction(RESULT);
-                    int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-                    if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
-                    PendingIntent result = PendingIntent.getBroadcast(activity, staged, callback, flags);
-                    show("installing");
-                    session.commit(result.getIntentSender());
-                } catch (IOException | RuntimeException failure) {
-                    abandon(installer, staged);
-                    finish("failed");
-                }
-            });
-        } catch (IOException | RuntimeException failure) {
-            if (created >= 0) abandon(installer, created);
-            post(id, () -> finish(cache.getUsableSpace() < file.length() ? "storage" : "failed"));
+            copyVerified(update, file, uri);
+            row.clear();
+            row.put(MediaStore.MediaColumns.IS_PENDING, 0);
+            if (resolver.update(uri, row, null, null) != 1) throw new IOException("Cannot finish download");
+            complete = true;
+            saved.edit().clear().putString(update.sha256, uri.toString()).apply();
+        } finally {
+            if (!complete) resolver.delete(uri, null, null);
         }
     }
 
-    private static void abandon(PackageInstaller installer, int id) {
-        try { installer.abandonSession(id); }
-        catch (RuntimeException alreadyClosed) { /* Android already discarded it. */ }
-    }
-
-    private void confirm() {
-        if (!foreground || pendingConfirmation == null) return;
-        Intent confirmation = pendingConfirmation;
-        pendingConfirmation = null;
-        confirming = true;
-        try { activity.startActivity(confirmation); }
-        catch (RuntimeException failure) {
-            abandon(packages.getPackageInstaller(), sessionId);
-            finish("failed");
-        }
-    }
-
-    private void finish(String state) {
-        sessionId = -1;
-        pendingConfirmation = null;
-        confirming = false;
-        installing = false;
-        show(state);
-    }
-
-    public static final class Result extends BroadcastReceiver {
-        @Override public void onReceive(Context context, Intent intent) {
-            GameUpdater owner = current.get();
-            if (owner == null || !RESULT.equals(intent.getAction()) || owner.sessionId < 0
-                    || owner.sessionId != intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)) return;
-            int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
-            if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-                owner.pendingConfirmation = intent.getParcelableExtra(Intent.EXTRA_INTENT);
-                if (owner.pendingConfirmation == null) owner.finish("failed");
-                else owner.confirm();
-            } else if (status == PackageInstaller.STATUS_SUCCESS) {
-                owner.finish("idle");
-            } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
-                owner.finish("ready");
-            } else if (status == PackageInstaller.STATUS_FAILURE_STORAGE) {
-                owner.finish("storage");
-            } else {
-                owner.finish("failed");
-            }
-        }
+    private void openDownloads() {
+        try { activity.startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)); }
+        catch (RuntimeException unavailable) { show("manual"); }
     }
 }

@@ -11,6 +11,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
+import java.io.OutputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -142,13 +143,23 @@ final class UpdateRelease {
         }
     }
 
-    void verifyCached(File file) throws IOException {
+    void verify(InputStream in) throws IOException {
+        verifyStream(in, null, done -> {});
+    }
+
+    void copyVerified(File file, OutputStream out) throws IOException {
         try (FileInputStream in = new FileInputStream(file)) {
-            verifyStream(in, null, done -> {});
+            verifyStream(in, out, done -> {});
         }
     }
 
-    private void verifyStream(InputStream in, FileOutputStream out, Progress progress) throws IOException {
+    void verifyCached(File file) throws IOException {
+        try (FileInputStream in = new FileInputStream(file)) {
+            verify(in);
+        }
+    }
+
+    private void verifyStream(InputStream in, OutputStream out, Progress progress) throws IOException {
         MessageDigest digest;
         try { digest = MessageDigest.getInstance("SHA-256"); }
         catch (NoSuchAlgorithmException e) { throw new AssertionError(e); }

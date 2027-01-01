@@ -7,7 +7,7 @@ window.dungeonUpdates = (() => {
   document.body.append(panel)
   let state = '', version = '', bytes = 0, dismissed = '', shown = '', closedCheck = false
   const mb = value => Math.round(value / 1000000) + ' MB'
-  const busy = () => ['downloading', 'verifying', 'installing'].includes(state)
+  const busy = () => ['downloading', 'verifying'].includes(state)
   const onTitle = () => modal.open && modal.classList.contains('titleScreen')
   function dismiss() {
     if (state === 'checking') closedCheck = true
@@ -29,26 +29,26 @@ window.dungeonUpdates = (() => {
     const messages = {
       available: ['Update available', 'Get the latest version from GitHub.', 'Download', 'download'],
       downloading: ['Downloading', 'Keep Dungeon Explore open.'],
-      verifying: ['Checking update', 'Verifying the download and preparing the installer…'],
-      installing: ['Install update', 'Confirm the update in Android.'],
-      permission: ['One more step', 'In Android settings, allow Dungeon Explore to install apps from this source. Then return here to confirm the update.', 'Open settings', 'settings'],
-      ready: ['Update ready', 'The download is saved. Continue to the Android installer.', 'Install', 'install'],
+      verifying: ['Checking update', 'Verifying the game and saving the APK…'],
+      cached: ['Download complete', 'Save the verified APK to Downloads.', 'Save APK', 'save'],
+      ready: ['Update ready', 'Tap Dungeon-Explore-v' + version + '.apk in Downloads, then choose Update.', 'Open Downloads', 'downloads'],
+      saved: ['Update saved', 'Open the APK where you saved it and tap Update.', 'Open Downloads', 'downloads'],
+      manual: ['Update ready', 'Open My Files, go to Downloads and tap Dungeon-Explore-v' + version + '.apk. Choose Update.'],
       checking: ['Checking', 'Looking for a newer version on GitHub…'],
       current: ['Up to date', 'You have the latest version.'],
       offline: ['Check failed', 'Couldn’t reach the GitHub release. You can still play offline.', 'Try again', 'check'],
       retry: ['Download failed', 'Check your connection and try again. Your game is unchanged.', 'Retry', 'download'],
       space: ['Storage full', 'Free some space on your phone and try again.', 'Retry', 'download'],
-      storage: ['Storage full', 'Free some space for Android to install the saved download.', 'Install', 'install'],
+      storage: ['Storage full', 'Free up space for the APK in Downloads and try again.', 'Save again', 'save'],
       invalid: ['Update rejected', 'The file did not match this game. Nothing was installed.', 'Check again', 'check'],
-      failed: ['Install failed', 'Android couldn’t install the update. You can retry the saved download.', 'Retry', 'install'],
-      blocked: ['Install settings', 'Open Android settings and look for Install unknown apps under Special app access.', 'Retry', 'install']
+      saveFailed: ['Couldn’t save', 'Choose a folder on your phone and try again.', 'Save again', 'save']
     }
     const [heading, text, action, command] = messages[state]
     const detail = version ? 'v' + version + '  ·  ' + mb(bytes) : 'Android  ·  v__VERSION__'
     const link = (label, target, theme = '') =>
       '<a class="cutGem ' + theme + '" href="' + route + target + '">' + label + '</a>'
     const later = '<button class="cutGem" type="button" data-later>' +
-      (state === 'current' ? 'Done' : state === 'checking' ? 'Close' : 'Later') + '</button>'
+      (state === 'current' || state === 'manual' ? 'Done' : state === 'checking' ? 'Close' : 'Later') + '</button>'
     const controls = state === 'downloading' ? link('Cancel', 'cancel') : busy() ? '' :
       later + (action ? link(action, command, 'ruby') : '')
     panel.innerHTML = courtTitle(heading, 'paladin', 'mageart') +

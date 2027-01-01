@@ -4,6 +4,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -70,6 +71,14 @@ public final class UpdateReleaseTest {
             }
             release.save(new ByteArrayInputStream(FILE), file, n -> check(n <= FILE.length));
             release.verifyCached(file);
+            ByteArrayOutputStream copy = new ByteArrayOutputStream();
+            release.copyVerified(file, copy);
+            release.verify(new ByteArrayInputStream(copy.toByteArray()));
+            check(Arrays.equals(FILE, copy.toByteArray()));
+            try {
+                release.verify(new ByteArrayInputStream(new byte[]{0, 1, 2, 3, 4}));
+                throw new AssertionError("Damaged saved copy accepted");
+            } catch (IOException expected) { /* File manager must never get this copy. */ }
             check(Arrays.equals(FILE, Files.readAllBytes(file.toPath())));
             System.out.println("Release selection, asset binding, digest, size and partial file checks passed.");
         } finally {

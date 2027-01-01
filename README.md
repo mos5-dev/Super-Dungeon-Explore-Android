@@ -1,6 +1,6 @@
 # Super Dungeon Explore for Android
 
-**Development version 0.9.27** · Unofficial fan project
+**Development version 0.9.28** · Unofficial fan project
 
 ## Play on Android
 
@@ -14,7 +14,7 @@ Open this link on your Android phone. The APK includes the game content. You can
 
 **Updating from 0.9.26 or earlier?** Use the link above once and tap **Update**. Keep the old app installed to preserve your saves.
 
-Starting with 0.9.27, the game checks GitHub for updates when it opens. Tap **Download** on the title screen or **Later** to keep playing. If Android asks, review the permission for Dungeon Explore to install updates, return to the game and confirm the installation in Android. You can also tap **Check for updates** beside the version number.
+The game checks GitHub for updates at launch. Tap **Download** on the title screen or **Later** to keep playing. On version 0.9.28 and later, tap **Open Downloads** after verification, open the APK with the new version number and tap **Update**. If a save dialog appears, choose Downloads. The game only requests internet access. You can also tap **Check for updates** beside the version number.
 
 The game works offline. The app contacts GitHub for release information and downloads the full APK only when you choose to update. Your saved games stay on your phone.
 
