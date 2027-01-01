@@ -1,8 +1,8 @@
 # Super Dungeon Explore for Android
 
-**Development version 0.9.29** · Unofficial fan project
+**Development version 0.9.30** · Unofficial fan project
 
-The original game uses new 8-Bit, 16-Bit and Super! badges. Select a hero and preview targets freely. Your first move or action starts the activation. Auto starts on for player and computer replays and eligible defense rolls. Open Potions to pause the two-second defense countdown.
+Download and install future updates from the title screen. Android asks you to confirm each update.
 
 ## Play on Android
 
@@ -14,9 +14,9 @@ Open this link on your Android phone. The APK includes the game content. You can
 2. If Android asks, review the permission to install apps from your browser or file manager.
 3. Tap **Install** or **Update**, then **Open**.
 
-**Updating from 0.9.26 or earlier?** Use the link above once and tap **Update**. Keep the old app installed to preserve your saves.
+**Already using 0.9.28 or 0.9.29?** Finish this update from Downloads one last time, or use the link above. For versions before 0.9.27, use the link above. Keep the game installed to preserve your saves.
 
-The game checks GitHub for updates at launch. Tap **Download** on the title screen or **Later** to keep playing. On version 0.9.28 and later, tap **Open Downloads** after verification, open the APK with the new version number and tap **Update**. If a save dialog appears, choose Downloads. The game only requests internet access. You can also tap **Check for updates** beside the version number.
+The game checks GitHub at launch. Starting with 0.9.30, tap **Update now**, then **Update** in Android. If Android asks you to allow installs from Dungeon Explore, review the permission and return to the game. Reopen the game when installation finishes. If you cancel, **Install update** retries the verified download. **Save APK** is available for manual installation. Tap **Later** to keep playing or **Check for updates** beside the version number to check again.
 
 The game works offline. The app contacts GitHub for release information and downloads the full APK only when you choose to update. Your saved games stay on your phone.
 

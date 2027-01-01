@@ -81,6 +81,20 @@
   font: 700 clamp(15px,4.5vw,20px)/1.1 var(--rune);
 }
 #updatePanel .cutGem.ruby { flex: 1.65; --cut1: #ff7960; --cut2: #cb2334; --cut3: #8e1125; }
+#updatePanel .cutGem.saveApk {
+  width: max-content;
+  min-height: 44px;
+  margin: 3px auto -6px;
+  padding-inline: 14px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: #ffdf92;
+  font: 400 17px/1.1 var(--display);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#updatePanel .saveApk::before, #updatePanel .saveApk::after { display: none; }
 #updatePanel :focus-visible, .updateCheck:focus-visible { outline: 3px solid #fff5b4; outline-offset: 2px; }
 @media (max-height: 410px) {
   #updatePanel { --pad: 12px; }

@@ -7,7 +7,7 @@ window.dungeonUpdates = (() => {
   document.body.append(panel)
   let state = '', version = '', bytes = 0, dismissed = '', shown = '', closedCheck = false
   const mb = value => Math.round(value / 1000000) + ' MB'
-  const busy = () => ['downloading', 'verifying'].includes(state)
+  const busy = () => ['downloading', 'verifying', 'staging', 'installing'].includes(state)
   const onTitle = () => modal.open && modal.classList.contains('titleScreen')
   function dismiss() {
     if (state === 'checking') closedCheck = true
@@ -27,10 +27,16 @@ window.dungeonUpdates = (() => {
 
   function render() {
     const messages = {
-      available: ['Update available', 'Get the latest version from GitHub.', 'Download', 'download'],
+      available: ['Update available', 'Download from GitHub and confirm in Android. The first time, Android may ask you to allow installs from Dungeon Explore.', 'Update now', 'download'],
       downloading: ['Downloading', 'Keep Dungeon Explore open.'],
-      verifying: ['Checking update', 'Verifying the game and saving the APK…'],
-      cached: ['Download complete', 'Save the verified APK to Downloads.', 'Save APK', 'save'],
+      verifying: ['Checking update', 'Verifying the download and game signature…'],
+      staging: ['Preparing update', 'Getting the update ready for Android…'],
+      installing: ['Installing', 'Tap Update when Android asks. Reopen the game when it finishes.'],
+      cached: ['Update ready', 'Your download is ready. Android will ask you to confirm.', 'Install update', 'install'],
+      permission: ['Allow updates', 'Allow installs from Dungeon Explore in Android settings, then return here. You can also save the APK.', 'Settings', 'install'],
+      blocked: ['Install blocked', 'Android blocked the installer. You can save the verified APK and open it yourself.', 'Save APK', 'save'],
+      installSpace: ['Storage full', 'Free some space on your phone, then try installing again.', 'Try again', 'install'],
+      failed: ['Install stopped', 'Android couldn’t finish the update. Try again or save the APK.', 'Try again', 'install'],
       ready: ['Update ready', 'Tap Dungeon-Explore-v' + version + '.apk in Downloads, then choose Update.', 'Open Downloads', 'downloads'],
       saved: ['Update saved', 'Open the APK where you saved it and tap Update.', 'Open Downloads', 'downloads'],
       manual: ['Update ready', 'Open My Files, go to Downloads and tap Dungeon-Explore-v' + version + '.apk. Choose Update.'],
@@ -49,12 +55,13 @@ window.dungeonUpdates = (() => {
       '<a class="cutGem ' + theme + '" href="' + route + target + '">' + label + '</a>'
     const later = '<button class="cutGem" type="button" data-later>' +
       (state === 'current' || state === 'manual' ? 'Done' : state === 'checking' ? 'Close' : 'Later') + '</button>'
+    const fallback = command === 'install' ? link('Save APK', 'save', 'saveApk') : ''
     const controls = state === 'downloading' ? link('Cancel', 'cancel') : busy() ? '' :
       later + (action ? link(action, command, 'ruby') : '')
     panel.innerHTML = courtTitle(heading, 'paladin', 'mageart') +
       '<section class="updateCard"><strong>' + detail + '</strong><p>' + text + '</p>' +
       (state === 'downloading' ? '<progress max="100" value="0" aria-label="Download"></progress><output></output>' : '') +
-      '</section>' + (controls ? '<div class="updateButtons">' + controls + '</div>' : '')
+      '</section>' + (controls ? '<div class="updateButtons">' + controls + '</div>' : '') + fallback
     panel.querySelector('h2').id = 'updateTitle'
     hydrate(panel)
     shown = state
