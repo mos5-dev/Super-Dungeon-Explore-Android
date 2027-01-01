@@ -75,12 +75,35 @@ public final class UpdateReleaseTest {
             release.copyVerified(file, copy);
             release.verify(new ByteArrayInputStream(copy.toByteArray()));
             check(Arrays.equals(FILE, copy.toByteArray()));
+            UpdateRelease.verifyExport(new ByteArrayInputStream(FILE), release.sha256);
+            try {
+                UpdateRelease.verifyExport(new ByteArrayInputStream(new byte[]{1, 2}), release.sha256);
+                throw new AssertionError("Modified export accepted for replacement");
+            } catch (IOException expected) { /* Preserve the user's modified file. */ }
             try {
                 release.verify(new ByteArrayInputStream(new byte[]{0, 1, 2, 3, 4}));
                 throw new AssertionError("Damaged saved copy accepted");
             } catch (IOException expected) { /* File manager must never get this copy. */ }
             check(Arrays.equals(FILE, Files.readAllBytes(file.toPath())));
-            System.out.println("Release selection, asset binding, digest, size and partial file checks passed.");
+            File old = new File(folder, release.sha256 + ".apk");
+            File partial = new File(folder, "update-1.part");
+            File other = new File(folder, "keep.apk");
+            try {
+                Files.write(old.toPath(), FILE);
+                Files.write(other.toPath(), FILE);
+                Files.write(partial.toPath(), FILE);
+                UpdateRelease.pruneCache(folder, null, old.lastModified() - 1);
+                check(old.exists() && !partial.exists() && other.exists());
+                UpdateRelease.pruneCache(folder, old, Long.MAX_VALUE);
+                check(old.exists());
+                UpdateRelease.pruneCache(folder, null, old.lastModified());
+                check(!old.exists() && other.exists());
+            } finally {
+                old.delete();
+                partial.delete();
+                other.delete();
+            }
+            System.out.println("Release selection, verified copies, exports and offline cache cleanup passed.");
         } finally {
             file.delete();
             folder.delete();

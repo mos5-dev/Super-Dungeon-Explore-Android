@@ -120,6 +120,20 @@ final class UpdateRelease {
 
     interface Progress { void report(long done); }
 
+    // Only the updater's private directory belongs here. Keep a canceled download
+    // for retry until a different release is offered or installation succeeds.
+    static void pruneCache(File directory, File keep, long installedAt) {
+        File[] files = directory.listFiles();
+        if (files == null) return;
+        for (File file : files) {
+            String name = file.getName();
+            if (!file.isFile()) continue;
+            if (name.startsWith("update-") && name.endsWith(".part")) file.delete();
+            else if (name.matches("[a-f0-9]{64}\\.apk") && !file.equals(keep)
+                    && file.lastModified() <= installedAt) file.delete();
+        }
+    }
+
     void download(File target, Progress progress) throws IOException {
         HttpsURLConnection c = connect(new URL(url()), true);
         try (InputStream in = c.getInputStream()) {
@@ -135,7 +149,7 @@ final class UpdateRelease {
         File part = File.createTempFile("update-", ".part", target.getParentFile());
         try {
             try (FileOutputStream out = new FileOutputStream(part)) {
-                verifyStream(in, out, progress);
+                verifyStream(in, out, progress, bytes, sha256);
             }
             if (!part.renameTo(target)) throw new IOException("Cannot save update");
         } finally {
@@ -144,12 +158,17 @@ final class UpdateRelease {
     }
 
     void verify(InputStream in) throws IOException {
-        verifyStream(in, null, done -> {});
+        verifyStream(in, null, null, bytes, sha256);
+    }
+
+    // Older builds recorded the exported APK's digest and URI, but not its size.
+    static void verifyExport(InputStream in, String previousDigest) throws IOException {
+        verifyStream(in, null, null, -1, previousDigest);
     }
 
     void copyVerified(File file, OutputStream out) throws IOException {
         try (FileInputStream in = new FileInputStream(file)) {
-            verifyStream(in, out, done -> {});
+            verifyStream(in, out, null, bytes, sha256);
         }
     }
 
@@ -159,7 +178,8 @@ final class UpdateRelease {
         }
     }
 
-    private void verifyStream(InputStream in, OutputStream out, Progress progress) throws IOException {
+    private static void verifyStream(InputStream in, OutputStream out, Progress progress,
+                                     long bytes, String sha256) throws IOException {
         MessageDigest digest;
         try { digest = MessageDigest.getInstance("SHA-256"); }
         catch (NoSuchAlgorithmException e) { throw new AssertionError(e); }
@@ -168,9 +188,10 @@ final class UpdateRelease {
         for (int n; (n = in.read(block)) != -1;) {
             if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
             count += n;
-            if (count > bytes) throw new IOException("Oversized update");
+            if (count > (bytes < 0 ? 1024L * 1024 * 1024 : bytes)) throw new IOException("Oversized update");
             digest.update(block, 0, n);
             if (out != null) out.write(block, 0, n);
+            if (progress == null) continue;
             long percent = count * 100 / bytes;
             if (percent != last) {
                 last = percent;
@@ -179,6 +200,8 @@ final class UpdateRelease {
         }
         StringBuilder hex = new StringBuilder();
         for (byte b : digest.digest()) hex.append(String.format(Locale.ROOT, "%02x", b & 255));
-        if (count != bytes || !hex.toString().equals(sha256)) throw new IOException("Update did not verify");
+        if ((bytes >= 0 && count != bytes) || !hex.toString().equals(sha256)) {
+            throw new IOException("Update did not verify");
+        }
     }
 }

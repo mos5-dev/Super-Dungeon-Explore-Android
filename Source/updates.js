@@ -6,6 +6,7 @@ window.dungeonUpdates = (() => {
   panel.setAttribute('aria-labelledby', 'updateTitle')
   document.body.append(panel)
   let state = '', version = '', bytes = 0, dismissed = '', shown = '', closedCheck = false
+  let apkName = ''
   const mb = value => Math.round(value / 1000000) + ' MB'
   const busy = () => ['downloading', 'verifying', 'staging', 'installing'].includes(state)
   const onTitle = () => modal.open && modal.classList.contains('titleScreen')
@@ -37,9 +38,9 @@ window.dungeonUpdates = (() => {
       blocked: ['Install blocked', 'Android blocked the installer. You can save the verified APK and open it yourself.', 'Save APK', 'save'],
       installSpace: ['Storage full', 'Free some space on your phone, then try installing again.', 'Try again', 'install'],
       failed: ['Install stopped', 'Android couldn’t finish the update. Try again or save the APK.', 'Try again', 'install'],
-      ready: ['Update ready', 'Tap Dungeon-Explore-v' + version + '.apk in Downloads, then choose Update.', 'Open Downloads', 'downloads'],
+      ready: ['Update ready', 'Open ' + apkName + ' in Downloads, then tap Update.', 'Open Downloads', 'downloads'],
       saved: ['Update saved', 'Open the APK where you saved it and tap Update.', 'Open Downloads', 'downloads'],
-      manual: ['Update ready', 'Open My Files, go to Downloads and tap Dungeon-Explore-v' + version + '.apk. Choose Update.'],
+      manual: ['Update ready', 'Open the Dungeon Explore APK you saved in My Files, then tap Update.'],
       checking: ['Checking', 'Looking for a newer version on GitHub…'],
       current: ['Up to date', 'You have the latest version.'],
       offline: ['Check failed', 'Couldn’t reach the GitHub release. You can still play offline.', 'Try again', 'check'],
@@ -91,8 +92,12 @@ window.dungeonUpdates = (() => {
     if (!document.hidden && version && version !== dismissed && !panel.open) render()
   }
 
-  function receive(next, offered = '', size = 0, done = 0) {
+  function receive(next, offered = '', size = 0, done = 0, suffix = 0) {
     if (offered && !/^\d+\.\d+\.\d+$/.test(offered)) return
+    if (next === 'ready') {
+      const numbered = Number.isInteger(suffix) && suffix > 0 && suffix < 1000000
+      apkName = 'Dungeon-Explore-Update' + (numbered ? ' (' + suffix + ')' : '') + '.apk'
+    }
     state = next
     version = offered
     bytes = size
