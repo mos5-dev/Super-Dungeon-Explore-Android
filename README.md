@@ -2,7 +2,51 @@
 
 **Development version 0.9.33** · Unofficial fan project
 
-You can now tap the center of a large enemy’s base to target it when it straddles a doorway. Range and line of sight still apply. **Open chest · 1 AP** is now yellow.
+Lead a party of heroes or command the monsters as the Consul. Play against the computer or take turns on one Android phone.
+
+**[Download the latest Android APK](https://github.com/mos5-dev/Super-Dungeon-Explore-Android/releases/latest/download/Dungeon-Explore.apk)** · [Installation and updates](#play-on-android) · [Release notes](https://github.com/mos5-dev/Super-Dungeon-Explore-Android/releases/latest)
+
+## Screenshots
+
+Tap any screenshot to see it at full size.
+
+<p align="center">
+  <a href="docs/screenshots/forest-battle.jpg?raw=1"><img width="32%" src="docs/screenshots/previews/forest-battle.jpg" alt="The Hidden Shrine Infiltrator and two allies face ninjas beside a treasure chest in the woods."></a>
+  <a href="docs/screenshots/sparkle-burst.jpg?raw=1"><img width="32%" src="docs/screenshots/previews/sparkle-burst.jpg" alt="The Glimmerdusk Ranger aims Sparkle Burst at Rex and a Gouger between pools of lava."></a>
+  <a href="docs/screenshots/defense-roll.jpg?raw=1"><img width="32%" src="docs/screenshots/previews/defense-roll.jpg" alt="Rex blocks Sparkle Burst with two defense stars against the Ranger’s one attack star."></a>
+</p>
+
+In the woods, the Infiltrator can open the chest or fight the ninjas. In the lava room, the Ranger catches two enemies with **Sparkle Burst**. Each gets its own defense roll.
+
+### Build your adventure
+
+Choose expansions for your base set, recruit a party and rotate the dungeon tiles to lay out your map.
+
+<p align="center">
+  <a href="docs/screenshots/expansions.jpg?raw=1"><img width="32%" src="docs/screenshots/previews/expansions.jpg" alt="Forgotten King with Caverns of Roxor, Von Drakk Manor and Super Ninja Ambush! selected."></a>
+  <a href="docs/screenshots/hero-selection.jpg?raw=1"><img width="32%" src="docs/screenshots/previews/hero-selection.jpg" alt="The Ember Mage’s stats and abilities alongside the Royal Paladin and Glimmerdusk Ranger."></a>
+  <a href="docs/screenshots/dungeon-tiles.jpg?raw=1"><img width="32%" src="docs/screenshots/previews/dungeon-tiles.jpg" alt="The Consul previews a woods tile and can rotate it before placing it on the map."></a>
+</p>
+
+### Inside Von Drakk Manor
+
+Roll for initiative, fight through the undead and decide who gets to carry the Mournful Vial.
+
+<p align="center">
+  <a href="docs/screenshots/initiative.jpg?raw=1"><img width="32%" src="docs/screenshots/previews/initiative.jpg" alt="Von Wilding and a Dust Coven Necromancer compare Will dice before rolling for initiative."></a>
+  <a href="docs/screenshots/von-drakk.jpg?raw=1"><img width="32%" src="docs/screenshots/previews/von-drakk.jpg" alt="Von Wilding, the Sister of Light and the Celestial Herald face Von Drakk and his undead on an icy board."></a>
+  <a href="docs/screenshots/treasure.jpg?raw=1"><img width="32%" src="docs/screenshots/previews/treasure.jpg" alt="The Mournful Vial treasure card shows its Just a Drop ability and which heroes can equip it."></a>
+</p>
+
+### Learn the game
+
+Follow the tutorial on the board, rotate the 3D miniatures and look up rules offline during a turn.
+
+<p align="center">
+  <a href="docs/screenshots/tutorial.jpg?raw=1"><img width="32%" src="docs/screenshots/previews/tutorial.jpg" alt="A tutorial highlights the square the Royal Paladin must reach to open a chest."></a>
+  <a href="docs/screenshots/miniature-viewer.jpg?raw=1"><img width="32%" src="docs/screenshots/previews/miniature-viewer.jpg" alt="The Forgotten King’s 3D miniature and stat card with controls to rotate the model."></a>
+  <a href="docs/screenshots/rulebook.jpg?raw=1"><img width="32%" src="docs/screenshots/previews/rulebook.jpg" alt="The offline rulebook opens with links to setup, initiative, combat and boss fights."></a>
+</p>
 
 ## Play on Android
 
@@ -21,6 +65,8 @@ Open this link on your Android phone. The APK includes the game content. You can
 Since 0.9.32 the game requests only internet access. A green **Up to date** check on the title screen confirms you have the latest release. The game verifies the download. The game reuses its last unchanged installer when it still has access. Files saved by your browser stay untouched.
 
 The game works offline. The app contacts GitHub for release information and downloads the full APK only when you choose to update. Your saved games stay on your phone.
+
+**New in 0.9.33** · Tap the center of a large enemy’s base to target it when it straddles a doorway. Range and line of sight still apply. **Open chest · 1 AP** is now yellow.
 
 When reporting a bug, include the game version, phone model, game set and what you tapped before the issue. A screenshot helps.
 
