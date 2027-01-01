@@ -1,8 +1,8 @@
 # Super Dungeon Explore for Android
 
-**Development version 0.9.32** · Unofficial fan project
+**Development version 0.9.33** · Unofficial fan project
 
-A green **Up to date** check now appears on the title screen when GitHub confirms you have the latest release. Tap the status to check again.
+You can now tap the center of a large enemy’s base to target it when it straddles a doorway. Range and line of sight still apply. **Open chest · 1 AP** is now yellow.
 
 ## Play on Android
 
@@ -14,9 +14,11 @@ Open this link on your Android phone. The APK includes the game content. You can
 2. If Android asks, review the permission to install apps from your browser or file manager.
 3. Tap **Install** or **Update**, then **Open**.
 
-**Updating from 0.9.28 or 0.9.29?** Reopen the game, choose **Download**, then **Open Downloads**. Tap **Dungeon-Explore-v0.9.32.apk** and confirm **Update**. Keep the game installed to preserve your saves. Versions 0.9.30 and 0.9.31 can still use **Update now** for this upgrade.
+**Updating from 0.9.28 or 0.9.29?** Reopen the game, choose **Download**, then **Open Downloads**. Tap **Dungeon-Explore-v0.9.33.apk** and confirm **Update**. Keep the game installed to preserve your saves. Versions 0.9.30 and 0.9.31 can still use **Update now** for this upgrade.
 
-Version 0.9.32 asks only for internet access. It downloads and verifies updates when you choose **Download**. Open the file named on the update card in Downloads and tap **Update** in Android. The game reuses its last unchanged installer when it still has access. Files saved by your browser stay untouched.
+**Updating from 0.9.32 or later?** Reopen the game, choose **Download**, then **Open Downloads**. Tap **Dungeon-Explore-Update.apk** or the filename shown on the update card and confirm **Update** in Android.
+
+Since 0.9.32 the game requests only internet access. A green **Up to date** check on the title screen confirms you have the latest release. The game verifies the download. The game reuses its last unchanged installer when it still has access. Files saved by your browser stay untouched.
 
 The game works offline. The app contacts GitHub for release information and downloads the full APK only when you choose to update. Your saved games stay on your phone.
 

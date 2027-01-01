@@ -71,7 +71,7 @@ function liveCardPanel(a, msg) {
 
   const chest = live().find((b) => b.type === 'chest' && a.side === 'H' && range(a, b) === 1 && sight(a, b))
   const extra = chest
-    ? btn('action open', 'Open chest · 1 AP', '', !targets(a, 'open').length)
+    ? btn('action open', 'Open chest · 1 AP', 'primary', !targets(a, 'open').length)
     : ''
   const hint =
     skill === 'shift'

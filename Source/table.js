@@ -565,18 +565,23 @@ function tilePoint(e) {
     ty = Math.floor(y / 13),
     X = tx * 12 + Math.floor(x - tx * 13 - 0.5),
     Y = ty * 12 + Math.floor(y - ty * 13 - 0.5)
-  return {
-    x: X,
-    y: Y,
-    valid:
-      x >= 0 &&
-      x % 13 >= 0.5 &&
-      x % 13 < 12.5 &&
-      y >= 0 &&
-      y % 13 >= 0.5 &&
-      y % 13 < 12.5 &&
-      roomIndex(X, Y) >= 0
+  const gapX = x % 13 < 0.5 || x % 13 >= 12.5,
+    gapY = y % 13 < 0.5 || y % 13 >= 12.5
+  if (!gapX && !gapY) return { x: X, y: Y, valid: roomIndex(X, Y) >= 0 }
+
+  // A 2×2 base can straddle the one-square visual gap between rooms.
+  // Only its circular base bridges the gap. Return a real occupied square
+  // so the normal targeting rules still check range, cover and line of sight.
+  if (gapX !== gapY) {
+    for (const model of g.units) {
+      if (model.hp <= 0 || model.n !== 2 || (gapX ? model.x : model.y) % 12 !== 11) continue
+      const [cx, cy] = center(model)
+      if (Math.hypot(x - cx, y - cy) > 1) continue
+      const col = model.x + Number(x >= cx), row = model.y + Number(y >= cy)
+      return { x: col, y: row, valid: roomIndex(col, row) >= 0 }
+    }
   }
+  return { x: X, y: Y, valid: false }
 }
 let mouse4,
   mouse4Key = ''
