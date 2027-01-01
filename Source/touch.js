@@ -64,11 +64,12 @@ function enemyEquipment(a) {
   )
 }
 function askActivation(b) {
+  if (b.side === 'H') return selectTurnHero(b)
   show(
     'Activate ' + b.name + '?',
     '<div class="buttons activateChoice">' +
       btn('close', 'Go back') +
-      btn('activate ' + b.id, b.side === 'H' ? 'Activate hero' : 'Activate monster', 'primary') +
+      btn('activate ' + b.id, 'Activate monster', 'primary') +
       '</div>' +
       rangeButton(b) +
       btn('review ' + b.id, 'Expand') +
@@ -91,7 +92,7 @@ function beginUnit(b, deferRender=false) {
     g.repick = pick
   if (!deferRender) render()
 }
-// Cross the activation boundary only after a move, accepted skill or End activation.
+// Only a committed move or action starts a hero's turn.
 // A start-of-activation effect can end the turn before the requested action.
 function commitPiece(model) {
   if (model && model === actor()) return model

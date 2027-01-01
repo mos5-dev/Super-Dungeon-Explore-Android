@@ -1,6 +1,6 @@
 {
   "name": "super-dungeon-explore-android",
-  "version": "0.9.28",
+  "version": "0.9.29",
   "private": true,
   "scripts": {
     "test": "node --test --test-concurrency=1 \"Source/*-audit.cjs\" \"Source/*-rules.cjs\"",

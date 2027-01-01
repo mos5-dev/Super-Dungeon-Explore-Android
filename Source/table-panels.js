@@ -126,15 +126,13 @@ function packBack(rare) {
 }
 ART.loot = packBack(false)
 ART.treasure = packBack(true)
-for (const n of [2, 3, 5]) ART['size' + n] = modeArt(n)
+for (const n of [2, 3, 5]) ART['size' + n] ??= modeArt(n)
 function adventureSize() {
-  const pane = (n, k, label, duration, boss) =>
+  const pane = (n, label, duration, boss) =>
     btn(
       'size6 ' + n,
       art('size' + n, 'modeLogo', label) +
-        '<div class="modeCast">' +
-        art('figure-' + k) +
-        '</div><strong>' +
+        '<strong>' +
         n +
         ' heroes · ' +
         n +
@@ -157,9 +155,9 @@ function adventureSize() {
     'Choose your adventure',
     difficultyMenu() +
       '<div class="modes">' +
-      pane(2, 'rex', '8-Bit', 'About 30 minutes', 'Mini-boss finale') +
-      pane(3, 'star', '16-Bit', '1 to 1½ hours', 'Mini-boss & dungeon boss') +
-      pane(5, featuredBox(setup.boxes)?.bosses[0] || boxPool(setup.boxes).bosses[1] || 'bear', 'Super!', '2 to 2½ hours', 'Two mini-bosses & dungeon boss') +
+      pane(2, '8-Bit', 'About 30 minutes', 'Mini-boss finale') +
+      pane(3, '16-Bit', '1 to 1½ hours', 'Mini-boss & dungeon boss') +
+      pane(5, 'Super!', '2 to 2½ hours', 'Two mini-bosses & dungeon boss') +
       '</div><div class="split">' +
       btn('changeTeam', '‹ Change side') +
       '<span class="backNote">Choose a size to continue</span>' +
@@ -612,6 +610,7 @@ function showDraw() {
 }
 const guardsFor = (q) => q.tgt.map($id).filter((t) => t.turtle && !t.buff.includes('Shell'))
 const autoGuard = (q) => q && q.k!=='transmogrify' && g.setup.role === 'H' && $id(q.src)?.side === 'C' && !guardsFor(q).length
+const autoDefenseOn = () => g.setup.timedDefense !== false
 function reactionPanel(q) {
   if(q.k==='transmogrify')return headline('Witch potion','Transmogrify',$id(q.tgt[0]).name+' will become a Miserable Toad. Teleport out of melee to escape.')+
     partyButton('defPotions')+btn('defend','Resolve potion','primary defendNow')
@@ -619,7 +618,7 @@ function reactionPanel(q) {
     targets = q.tgt.map($id),
     t = targets.find((a) => a.side === 'H') || targets[0],
     auto = autoGuard(q),
-    on = auto && g.setup.timedDefense === true
+    on = auto && autoDefenseOn()
   const stat = defenseStat(t, q.k)
   return (
     lettering('DEFENSE') +
@@ -640,7 +639,7 @@ function reactionPanel(q) {
     '<div class="defControls">' +
     partyButton('defPotions') +
     (auto
-      ? '<button data-do="autoDef" class="' +
+      ? '<button data-do="autoDef" aria-pressed="' + on + '" class="' +
         (on ? 'active' : '') +
         '"' +
         markup(
@@ -679,7 +678,7 @@ function startDefense() {
   if (
     pinnedHero ||
     !autoGuard(q) ||
-    !g.setup.timedDefense ||
+    !autoDefenseOn() ||
     modal.open ||
     g.warp ||
     g.pending.length ||
@@ -697,7 +696,7 @@ function startDefense() {
       modal.open ||
       !$('fight').hidden ||
       !autoGuard(q) ||
-      !g.setup.timedDefense ||
+      !autoDefenseOn() ||
       g.pending.length ||
       paused
     )

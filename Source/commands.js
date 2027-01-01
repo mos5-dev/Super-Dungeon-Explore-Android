@@ -82,7 +82,7 @@ document.addEventListener('click', (e) => {
       hidePeek()
       return render()
     case 'autoDef':
-      g.setup.timedDefense = !g.setup.timedDefense
+      g.setup.timedDefense = !autoDefenseOn()
       break
     case 'resume':
       return resumeTable()
@@ -353,6 +353,7 @@ document.addEventListener('click', (e) => {
       first(v)
       break
     case 'activate':
+      if (b?.side === 'H') return selectTurnHero(b)
       return beginUnit(b)
     case 'difficulty':
       return chooseDifficulty(v)
@@ -403,6 +404,12 @@ document.addEventListener('click', (e) => {
       break
     }
     case 'finish':
+      if (!a || a !== actor()) return
+      finish()
+      skill = undo = null
+      break
+    case 'waitHero':
+      if (readySource !== b || !needsHeroWait(a)) return
       if (commitPiece(a)) finish()
       skill = undo = null
       break

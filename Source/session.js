@@ -26,7 +26,19 @@ function chestHint(a, chest) {
     ? 'Stand up before opening this chest.'
     : 'Click to open for 1 AP and draw Treasure.'
 }
+// An immobilized hero can lack even a single usable action. Waiting spends
+// that hero's turn and resolves the same start effects as any other action.
+function needsHeroWait(a) {
+  if (!a || a !== readyHero || !choosingHero() || skill || moving.size) return false
+  return !lineup(a).some(k => {
+    if (!targets(a, k).length) return false
+    if (k === 'flicker' || k === 'ghost') return flickerSpots(a).length > 0
+    if (k === 'mend') return boneSpots(a, 6).length > 0
+    return true
+  })
+}
 function runControl(a) {
+  if (needsHeroWait(a)) return btn('waitHero ' + a.id, 'Wait · No moves or actions', 'runButton')
   const ready = lineup(a).includes('run') && legal(a, 'run')
   const condition = a.ran
     ? 'Running · ' + a.move + ' SPD'
@@ -102,7 +114,7 @@ function liveCardPanel(a, msg) {
     (skill || !a.left || a.n === 2 ? '<p class="tiny">' + hint + '</p>' : '') +
     extra +
     runControl(a) +
-    btn('finish', 'End activation', 'primary endTurn')
+    (a === actor() ? btn('finish', 'End activation', 'primary endTurn') : '')
   )
 }
 function gearPreview(t, c, slot) {

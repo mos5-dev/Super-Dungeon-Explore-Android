@@ -204,18 +204,18 @@ function practiceMatch(role="both") {
 
   chapter('Move and strike', 'pal', fieldView)
   step(
-    'Activate the Paladin',
-    'A portrait selects a hero. Only Activate commits the turn. You can undo an untouched activation. A gray portrait with a check means the model has finished for this round.',
-    'Activate Royal Paladin',
-    () => begin(pal()),
+    'Select the Paladin',
+    'You can switch heroes while you preview moves and targets. Your first move or action starts the activation. A gray portrait with a check means that hero has finished for the round.',
+    'Select Royal Paladin',
+    null,
     { target: pal }
   )
   step(
     'Step beside the chest',
     'Blue squares show legal moves. Take two steps toward the chest. Movement spends Speed, leaving your action points (AP) for skills. Run trades all AP for double Speed.',
     'Move here',
-    () => walk(4, 5),
-    { target: () => pos(4, 5), tiles: pathsToWalk }
+    () => { begin(pal()); walk(4, 5) },
+    { target: () => pos(4, 5), tiles: () => [...paths(pal(), pal().speed).values()] }
   )
   step(
     'Open treasure',
@@ -344,16 +344,16 @@ function practiceMatch(role="both") {
   )
   step(
     'Find a clear shot',
-    'Gold squares show Missile range and sight. Walls block shots. Figures do not. Activate the Ranger.',
-    'Activate Ranger',
-    () => begin(ranger()),
+    'Gold squares show Missile range and sight. Walls block shots. Figures do not. Checking range leaves the Ranger ready.',
+    'Close range preview',
+    null,
     { reach: true }
   )
   step(
     'Boost Dexterity',
     'Use the Ranger’s Pixie Dust on herself. It adds a blue Dexterity die and grants Stealth. In a regular match, choose any eligible hero’s potion from Menu or from their abilities.',
     'Drink Pixie Dust',
-    () => drink(ranger(), 0, ranger()),
+    () => { begin(ranger()); drink(ranger(), 0, ranger()) },
     { target: ranger }
   )
   step(
@@ -530,13 +530,14 @@ function practiceMatch(role="both") {
   )
   step(
     'Ready the Ranger', 'The Consul is out of ready models. Select the Ranger for your last activation.',
-    'Activate the Ranger', () => begin(ranger()), {target:ranger, icon:'ranger'}
+    'Select the Ranger', null, {target:ranger, icon:'ranger'}
   )
   step(
     'Bring Rex below half',
     'Rex has three of five HP left. With the Consul out of ready models, the Ranger acts. Shoot Rex to bring him below half health.',
     'Missile · 1 AP',
     () => {
+      begin(ranger())
       use('missile', rex(), [5, 4, 3])
       insist(!g.relocate&&!g.timeout&&rex().hp===2, 'Delve health')
     },
@@ -625,7 +626,7 @@ function practiceMatch(role="both") {
     recap('Choose the entrance','Cover the other flank','The heroes enter','The party chose START within four squares of an open hallway. The heroes took adjacent squares. Now place the treasure before spawning monsters.','ranger',fieldView)
     Object.assign(lessons[section('Roll for initiative')],{target:enemy,alternative:null,action:'Roll for the Consul',body:'Pick the gold Knucklehead to roll WILL against the Paladin. Each blue die has stars on three faces, red on four and green on five. The Paladin’s red die gives him an edge over your two blue dice. The heroes win ties.'})
     recap('Who goes first?','Who goes first?','The heroes choose','The heroes won initiative and chose to act first. Each hero turn activates one model. Your turn activates up to four skulls of monsters.','pal',fieldView,'initResult')
-    recap('Activate the Paladin','Raise Iron Halo','The Paladin opens a chest','The Paladin moved, spent 1 AP on the chest, equipped Hero’s Regalia and spent another AP on Iron Halo. The aura adds a blue Armor die to nearby allies.','pal',fieldView)
+    recap('Select the Paladin','Raise Iron Halo','The Paladin opens a chest','The Paladin moved, spent 1 AP on the chest, equipped Hero’s Regalia and spent another AP on Iron Halo. The aura adds a blue Armor die to nearby allies.','pal',fieldView)
     recap('Close the gap','One wound is enough','One Kobold falls','The Paladin closed in and hit a Knucklehead. That wound advanced Power and Loot. Your other Knucklehead can still help the Ironscale attack.','knuckle',close,'result')
     recap('Defend a hero','Defend a hero','The attack lands','The Paladin rolled fewer stars and took a wound. Wounds to heroes advance Power, but only wounded monsters advance Loot.','iron',close,'result')
     recap('Drink before defense','Keep the attack roll','Elixir before defense','The Paladin drank Elixir before rolling Armor. It healed the first wound. Your second attack still landed. The Ironscale has spent both AP.','pal',close,'result')

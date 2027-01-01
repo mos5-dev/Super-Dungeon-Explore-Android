@@ -16,9 +16,17 @@ phoneTest(
     const response = (x) => button('#side .defControls', x)
     const ready =
       prepare +
-      "paused=false;g.setup.autoEnemy=true;g.setup.role='H';g.setup.human=false;randomDieIndex=()=>3;add('pal',17,5,{uses:1});add('mage',4,5,{bad:['Poison','Fire'],pot:0}).hp=3;add('knuckle',3,5);add('rogue',6,6,{uses:1});add('tower',9,8);roomView(0);"
+      "paused=false;g.setup.role='H';g.setup.human=false;randomDieIndex=()=>3;add('pal',17,5,{uses:1});add('mage',4,5,{bad:['Poison','Fire'],pot:0}).hp=3;add('knuckle',3,5);add('rogue',6,6,{uses:1});add('tower',9,8);roomView(0);"
     const attack = ready + "g.side='C';activate($id(3));act(actor(),'strike',$id(2));render()"
     await run(attack)
+    await ensure("g.setup.timedDefense===true && document.querySelector('.countDown') && document.querySelector('[data-do=autoDef]').textContent==='Auto on'")
+    await run('delete g.setup.timedDefense;render()')
+    await ensure("!!document.querySelector('.countDown')")
+    await response('autoDef')
+    await ensure("g.setup.timedDefense===false && JSON.parse(localStorage.getItem(saveKey)).setup.timedDefense===false")
+    await page.reload()
+    await popup('resume')
+    await ensure("g.setup.timedDefense===false && document.querySelector('[data-do=autoDef]').textContent==='Auto off'")
     await page.waitForTimeout(2180)
     await ensure(
       "!!g.incoming&&actor().id===3&&!g.log.some(l=>l.def)&&!document.querySelector('.countDown')&&turnState($id(1))==='spent'&&$id(2).hp===3"
@@ -72,8 +80,15 @@ phoneTest(
       'Android',
       'Manual defense, spent healer across rooms, original roll, Back and refund checks passed'
     )
+    for (const base of ['S012','SKing']) {
+      await run(ready + "g.setup.boxes=['" + base + "'];delete g.setup.autoEnemy;delete g.setup.timedDefense;g.side='C';activate($id(3));act(actor(),'strike',$id(2));render()")
+      await ensure("!!g.incoming && !!document.querySelector('.countDown')")
+      await page.waitForFunction(() => !g.incoming && !$('fight').hidden, null, { timeout: 5500 })
+      await ensure("g.setup.autoEnemy && $('autoFight').getAttribute('aria-checked')==='true' && g.log.filter(l=>l.def).length===1")
+      await run('dismissFight();clearTimeout(aiTimer)')
+    }
+    console.log('Android automatic first defense roll in both base sets passed')
     await run(attack)
-    await response('autoDef')
     await ensure("g.setup.timedDefense&&!!document.querySelector('.countDown')")
     await response('partyPotions')
     await page.waitForTimeout(2180)

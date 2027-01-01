@@ -1,6 +1,8 @@
 # Super Dungeon Explore for Android
 
-**Development version 0.9.28** · Unofficial fan project
+**Development version 0.9.29** · Unofficial fan project
+
+The original game uses new 8-Bit, 16-Bit and Super! badges. Select a hero and preview targets freely. Your first move or action starts the activation. Auto starts on for player and computer replays and eligible defense rolls. Open Potions to pause the two-second defense countdown.
 
 ## Play on Android
 

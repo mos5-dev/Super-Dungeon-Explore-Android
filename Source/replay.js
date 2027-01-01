@@ -105,7 +105,7 @@ function presentClash() {
     toggle = $('autoFight')
   const sheet = f.firstElementChild,
     prev = $('priorTarget')
-  let current = 0
+  let current = 0, reviewing = false
   function watch(i) {
     current = i
     sheet.scrollTop = 0
@@ -190,7 +190,8 @@ function presentClash() {
     fightFilm(i)
   }
   function choose(i) {
-    g.setup[autoKey] = false
+    // Reviewing a roll pauses this replay without changing future rolls.
+    reviewing = true
     watch(i)
     schedule()
   }
@@ -202,7 +203,7 @@ function presentClash() {
   }
   function schedule() {
     clearTimeout(closeFight)
-    const auto = g.setup[autoKey]
+    const auto = !reviewing && g.setup[autoKey]
     toggle.setAttribute('aria-checked', String(auto))
     toggle.querySelector('b').textContent = 'Auto ' + (auto ? 'on' : 'off')
     $('holdNotice').textContent = many
@@ -216,7 +217,9 @@ function presentClash() {
   }
   prev.onclick = () => { if (current > 0) choose(current - 1) }
   toggle.onclick = () => {
-    g.setup[autoKey] = !g.setup[autoKey]
+    g.setup[autoKey] = reviewing || !g.setup[autoKey]
+    reviewing = false
+    saveTable()
     schedule()
   }
   watch(current)

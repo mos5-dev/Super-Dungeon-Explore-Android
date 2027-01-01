@@ -798,8 +798,17 @@
 .phone .modes .mode:after {
   display: none;
 }
-.phone .mode .modeLogo {
-  display: none;
+.phone .modes .mode .modeLogo {
+  display: block;
+  grid-area: 1/1/4/2;
+  place-self: center;
+  width: 92%;
+  height: 88%;
+  min-height: 0;
+  max-height: 112px;
+  object-fit: contain;
+  transform: none;
+  filter: drop-shadow(0 3px 2px #11082599);
 }
 .phone .modes .mode .modeCast {
   grid-area: 1/1/4/2;
@@ -817,21 +826,6 @@
 .phone .mode small {
   align-self: start;
   font-size: 13px;
-}
-.phone .mode strong:before {
-  display: block;
-  color: #ffdb78;
-  font: 400 17px var(--display);
-  margin-bottom: 2px;
-}
-.phone .mode2 strong:before {
-  content: '8-BIT';
-}
-.phone .mode3 strong:before {
-  content: '16-BIT';
-}
-.phone .mode5 strong:before {
-  content: 'SUPER!';
 }
 .phone .startButtons button {
   font-size: 15px;
@@ -1056,9 +1050,15 @@
 }
 .phone.sideways .modes .mode {
   display: flex;
+  flex-direction: column;
   text-align: center;
   justify-content: center;
   align-items: center;
+}
+.phone.sideways .modes .mode .modeLogo {
+  height: clamp(45px,14dvh,72px);
+  flex: none;
+  width: 100%;
 }
 .phone.sideways .mode :is(strong, small) {
   align-self: center;
@@ -1078,6 +1078,41 @@
 .phone.sideways #popup.adventures {
   padding: 7px 12px;
   gap: 3px;
+}
+@media (max-height: 700px) {
+  .phone:not(.sideways) #popup.adventures:not(.classicSize) {
+    padding: 7px 10px;
+    gap: 6px;
+  }
+  .phone #popup.adventures:not(.classicSize) > .stack {
+    gap: 6px;
+  }
+  .phone #popup.adventures:not(.classicSize) #difficulty {
+    gap: 4px;
+    padding-block: 5px;
+  }
+  .phone #popup.adventures:not(.classicSize) #difficulty p {
+    min-height: 0;
+    font-size: 14px;
+  }
+  .phone:not(.sideways) .adventures:not(.classicSize) .modes {
+    grid-template-rows: repeat(3, minmax(88px, 1fr));
+    min-height: 280px;
+    gap: 6px;
+  }
+  .phone .adventures:not(.classicSize) .mode strong { font-size: 17px }
+  .phone .adventures:not(.classicSize) .mode span { font-size: 14px }
+}
+@media (max-height: 370px) {
+  .phone.sideways #popup.adventures:not(.classicSize) h2 { font-size: 22px }
+  .phone.sideways .adventures:not(.classicSize) .modes .mode {
+    display: grid;
+    grid-template-columns: 28% 1fr;
+    text-align: left;
+    column-gap: 5px;
+  }
+  .phone.sideways .adventures:not(.classicSize) .mode strong { align-self: end }
+  .phone.sideways .adventures:not(.classicSize) .mode small { align-self: start }
 }
 .phone.sideways .home > .stack {
   width: 88%;

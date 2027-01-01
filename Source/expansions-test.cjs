@@ -38,7 +38,13 @@ shelfTest(
     await back()
     await ok("!modal.querySelector('[data-box=S016],[data-box=S015],[data-box=S017]')")
     await ok('Object.keys(boxPool(boxDraft).groups).length===4 && boxPool(boxDraft).groups.pile===2')
-    await team('C', 5)
+    await hit('chooseTeam')
+    await hit('role C')
+    await page.waitForFunction(() => [...document.querySelectorAll('.modes .modeLogo')].every(img => img.naturalWidth > 0))
+    assert.deepEqual(await run("[...modal.querySelectorAll('.modes img')].map(i=>i.alt)"), ['8-Bit','16-Bit','Super!'])
+    await ok("!modal.querySelector('.modeCast') && [...modal.querySelectorAll('.modeLogo')].every(i=>i.clientWidth && i.clientHeight && i.naturalWidth===384)")
+    await shot('adventure')
+    await hit('size6 5')
     await ok(
       "setup.boss==='roxor' && setup.minis.join()==='gut,herald' && setup.team.slice(0,3).every(k=>releases.S013.heroes.includes(k))"
     )

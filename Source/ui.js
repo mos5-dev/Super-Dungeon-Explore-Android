@@ -626,6 +626,15 @@ function gamePanel() {
   return planned ? aimPanel(planned) : coins + liveCardPanel(a, msg)
 }
 let lastControlStamp = ''
+function saveTable() {
+  if (!liveSave || homeOpen) return
+  try {
+    localStorage.setItem(saveKey, JSON.stringify(g))
+    saved = true
+  } catch {
+    saved = false
+  }
+}
 function render() {
   clearTimeout(defenseTimer)
   clearTimeout(aiTimer)
@@ -666,19 +675,19 @@ function render() {
     g.warp,
     currentControl()?.id
   ].join()
-  const end = $('side').querySelector('.endTurn')
-  if (end) {
+  const end = $('side').querySelector('.endTurn'),
+    runButton = $('side').querySelector('.runButton')
+  if (end || runButton) {
     const panel = $('side').firstElementChild,
       buttons = document.createElement('div')
     buttons.className = 'buttons turnTools'
-    const runButton = panel.querySelector('.runButton')
     if (canUndoActivation())
       buttons.insertAdjacentHTML(
         'beforeend',
         btn('unpick', 'Undo activation', 'unpick', false, 'Choose a different model before moving or acting.')
       )
     if (runButton) buttons.append(runButton)
-    buttons.append(end)
+    if (end) buttons.append(end)
     $('side').append(buttons)
     if (stamp === prevPhase) panel.scrollTop = scroll
   }
@@ -688,14 +697,7 @@ function render() {
   prevPhase = stamp
   hydrate(document)
   paint()
-  try {
-    if (liveSave) {
-      localStorage.setItem(saveKey, JSON.stringify(g))
-      saved = true
-    }
-  } catch {
-    saved = false
-  }
+  saveTable()
   if (presentClash()) return
   if (currentControl()) {
     if (stamp !== lastControlStamp) frameUnit($id(currentControl().id))

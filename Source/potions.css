@@ -507,6 +507,9 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
   gap: 6px;
 }
+#side .turnTools .runButton:only-child {
+  grid-column: 1 / -1;
+}
 #side:has(#peek) .turnTools {
   display: none;
 }

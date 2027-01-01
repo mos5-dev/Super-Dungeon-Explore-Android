@@ -13,7 +13,7 @@ function readTextures() {
     .readdirSync(path.join(__dirname, 'textures'))
     .filter(
       (file) =>
-        /^(shelf-|atlas-|manor-|figure-|status-|paint-(mat|cave))/.test(file) && file.endsWith('.webp')
+        /^(shelf-|atlas-|manor-|figure-|status-|size[235]\.webp$|paint-(mat|cave))/.test(file) && file.endsWith('.webp')
     )
   if (!files.length) throw new Error('No game textures found in Source/textures.')
   return Object.fromEntries(files.map((file) => [file.slice(0, -5), image('textures/' + file)]))

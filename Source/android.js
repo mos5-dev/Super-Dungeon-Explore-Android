@@ -208,7 +208,7 @@ function phoneControls() {
         ],
         [
           'Check a hero',
-          'Tap a portrait to select a hero. Use Expand to review both sides and equipment. Tap a ready hero on the board to see their card, then choose Activate hero.'
+          'Tap a ready hero or portrait to select them. Expand shows both sides and equipment. Preview targets or switch heroes freely. Your first move or action starts the activation and shows End activation.'
         ],
         ['Inspect an effect', 'Hold an ability, condition or square to see what it does.'],
         [

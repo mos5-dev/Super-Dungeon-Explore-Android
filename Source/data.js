@@ -352,6 +352,9 @@ const supply = Object.assign({}, ...Object.values(packs), Object.fromEntries(
   Object.keys(profiles).filter(k => profiles[k].tier).map(k => [k, 1])
 ))
 const defaultSetup = () => ({
+  autoPlayer: true,
+  autoEnemy: true,
+  timedDefense: true,
   team: ['pal', 'mage', 'ranger'],
   rooms: [
     { id: 3325, r: 0 },

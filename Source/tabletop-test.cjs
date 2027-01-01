@@ -41,6 +41,9 @@ phoneTest(
     await shot('version')
     await run(prep)
     await shot('table')
+    const preview = "!actor() && !document.querySelector('#side .endTurn, #side [data-do=finish]')"
+    await ok(preview)
+    await ok("document.querySelector('#side .turnTools .runButton:only-child') && !document.querySelector('#side [data-do^=waitHero]')")
     await ok(
       '!actor() && readySource===$id(1) && turnPiece().left===3 && document.querySelector(\'#rail .current[data-do="rail 1"]\')'
     )
@@ -57,6 +60,7 @@ phoneTest(
     const draft = await state()
     await click('rail 2', '#rail')
     await ok('turnPiece().id===2&&!actor()&&!modal.open')
+    await ok(preview)
     await tile(5, 5)
     await ok('turnPiece().id===1&&!actor()&&!modal.open')
     await tile(6, 5)
@@ -65,10 +69,28 @@ phoneTest(
     )
     await shot('chest')
     await click('close', '#popup')
+    await ok(preview)
     assert.equal(await state(), draft)
     await tile(6, 5)
     await click('confirmHit', '#popup')
     await ok('actor().id===1 && actor().left===2 && actor().hp===4 && !$id(7).hp')
+    await run(prep+"$id(1).bad=['Fire'];render()")
+    await click('action strike')
+    await ok(preview)
+    await run('dungeonBack()')
+    await ok(preview+" && !skill && $id(1).hp===5 && !$id(1).uses")
+    await run("tap(null,moving.get(key(4,4)))")
+    await ok("actor().id===1 && actor().hp===4 && actor().uses===1 && document.querySelector('#side .endTurn')")
+    await shot('first-move')
+    await run("tap(null,moving.get(key(5,5)))")
+    await ok("actor().hp===4 && actor().uses===1")
+    await run(prep+"beginUnit($id(1))")
+    await click('unpick')
+    await ok(preview)
+    await run("$id(1).ap=0;$id(1).bad=['Fire','Immobile'];render()")
+    await ok(preview)
+    await click('waitHero 1')
+    await ok("!actor() && $id(1).uses===1 && $id(1).hp===4 && g.side==='C'")
     await run(prep + "g.phase='end';render()")
     const end = await state()
     await tile(5, 4)
@@ -150,10 +172,12 @@ phoneTest(
     await run(prep + "equip($id(1),relics.find(c=>c.skill==='tremor'));render()")
     await click('action tremor')
     await tile(5, 6)
+    await ok(preview)
     await ok(
       "!actor() && planned.target && planned.units.length===2 && !/dangerous|allies are safe|no allies in the area/i.test($('side').innerText)"
     )
     await click('reviewAim')
+    await ok(preview)
     await ok(
       'modal.open && !actor() && !/dangerous|allies are safe|no allies in the area/i.test(modal.innerText)'
     )
@@ -162,7 +186,7 @@ phoneTest(
       "!$('fight').hidden && actor().left===1 && $('holdNotice').textContent==='Target 1 / 2' && $('autoFight').getAttribute('aria-checked')==='true' && !document.querySelector('[data-guard],.targetGrid,.overview')"
     )
     await press('#autoFight')
-    await ok('!g.setup.autoPlayer')
+    await ok("!g.setup.autoPlayer && JSON.parse(localStorage.getItem(saveKey)).setup.autoPlayer===false")
     await shot('first-roll')
     await click('resolveDone', '#fight')
     await ok("$('holdNotice').textContent==='Target 2 / 2'")
@@ -178,6 +202,21 @@ phoneTest(
     await run("recordClash($id(1),'strike',test($id(1),'ATT'),[[$id(4),test($id(4),'ARM')]]);render()")
     await ok("$('autoFight').getAttribute('aria-checked')==='false'")
     await click('resolveDone', '#fight')
+    for (const base of ['S012','SKing']) {
+      for (const role of ['H','C']) {
+        await run(prep + "paused=true;g.setup.boxes=['" + base + "'];g.setup.role='" + role + "';g.setup.human=g.setup.role==='C';delete g.setup.autoEnemy;delete g.setup.autoPlayer")
+        for (const src of [1,4]) {
+          const defender = src === 1 ? 4 : 1
+          const key = (src === 1) === (role === 'H') ? 'autoPlayer' : 'autoEnemy'
+          await run(`recordClash($id(${src}),'strike',test($id(${src}),'ATT'),[[$id(${defender}),test($id(${defender}),'ARM')]]);render()`)
+          await ok("g.setup." + key + "===true && $('autoFight').getAttribute('aria-checked')==='true'")
+          await press('#fight [data-replay]')
+          await ok("g.setup." + key + "===true && $('autoFight').getAttribute('aria-checked')==='false'")
+          await click('resolveDone','#fight')
+        }
+      }
+    }
+    await run('paused=false')
     await run(prep + "beginUnit($id(1));grantMelee(actor(),'Skullbat');actor().left=0;render()")
     await ok(
       "document.querySelector('[data-do=\"action again\"]').textContent.includes('Skullbat') && !/Fire Gel/i.test($('side').innerText)"
