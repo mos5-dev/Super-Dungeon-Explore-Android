@@ -11,7 +11,7 @@
 #popup.titleScreen .intro h1{margin:0 auto 2vh;line-height:0}
 #popup.titleScreen .intro h1 img{width:min(76vw,605px);max-height:40dvh;object-fit:contain;filter:drop-shadow(0 6px 8px #1c0818)}
 #popup.titleScreen .openingChoices{width:min(85%,380px)}
-#popup .cutGem,#popup .openingChoices>button,#popup .openingChoices .editionLine button,#popup.court :is(.startButtons,.guildFoot) button,#popup.court button.primary,#popup.court select{
+#updatePanel .cutGem,#popup .cutGem,#popup .openingChoices>button,#popup .openingChoices .editionLine button,#popup.court :is(.startButtons,.guildFoot) button,#popup.court button.primary,#popup.court select{
   --cut1:#438cc1;--cut2:#194989;--cut3:#162d5b;
   position:relative;margin:0;color:#fff5c3;font:700 clamp(15px,2.4dvh,22px)/1.12 var(--rune);
   border:2px solid #ffda75;border-radius:9px;padding:.48em .94em;min-height:42px;
@@ -23,7 +23,7 @@
 #popup.court select option{background-color:#151937}
 #popup .openingChoices>button{font-size:clamp(21px,3.3dvh,31px);min-height:56px}
 #popup.court .guildFoot .ruby,#popup.court .startButtons button.primary,#popup.court button.primary,#popup.titleScreen .openingChoices>button.primary,#popup.court .browseAll[aria-pressed="true"]{--cut1:#ff7960;--cut2:#cb2334;--cut3:#8e1125;color:#fff4bc}
-#popup .cutGem:active,#popup.court .startButtons button:active{transform:translateY(3px)}
+#updatePanel .cutGem:active,#popup .cutGem:active,#popup.court .startButtons button:active{transform:translateY(3px)}
 #popup .cutGem:hover,#popup.court .startButtons button:hover,#popup.titleScreen button:hover{filter:brightness(1.16)}
 #popup .guildFoot img{height:1.32em;vertical-align:middle;margin-right:.25em}
 #popup.court :is(h2,h3){color:#fff2bf;text-shadow:var(--darkEdge);font-family:var(--rune);font-weight:700}

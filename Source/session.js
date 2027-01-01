@@ -15,6 +15,7 @@ function homeScreen() {
   modal.classList.add('home', 'titleScreen')
   modal.querySelector('.title').remove()
   modal.setAttribute('aria-label', 'Super Dungeon Explore')
+  window.dungeonUpdates?.title()
 }
 function chestHint(a, chest) {
   if (!a || a.side !== 'H') return 'Choose a hero, move next to the chest and spend 1 AP.'

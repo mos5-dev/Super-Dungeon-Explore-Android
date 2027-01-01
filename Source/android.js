@@ -235,6 +235,7 @@ function phoneControls() {
   )
 }
 window.dungeonBack = function dungeonBack() {
+  if (window.dungeonUpdates?.back()) return 'update'
   if (closeExample()) return 'card'
   if (modal.open && modal.classList.contains('rulebook')) return rulebook.back()
   if (tutorial.active) return tutorial.back()

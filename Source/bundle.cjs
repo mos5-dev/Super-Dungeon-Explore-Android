@@ -58,6 +58,7 @@ const scripts = [
   'tutorial',
   'demonstrations',
   'commands',
+  'updates',
   'session'
 ]
 const styles = [
@@ -87,7 +88,8 @@ const styles = [
   'deck-view',
   'guild',
   'adventure',
-  'tabletop'
+  'tabletop',
+  'updates'
 ]
 const manifest = fs.readFileSync(path.join(root, 'Android/AndroidManifest.xml'), 'utf8')
 const version = manifest.match(/android:versionName="(\d+\.\d+\.\d+)"/)?.[1]

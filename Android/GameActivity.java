@@ -23,12 +23,13 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Collections;
 
-// The APK contains the whole game. There is no network permission, browser intent,
-// native JS bridge, file access, service worker or remote content.
+// Only the native updater contacts GitHub. The game WebView only loads packaged
+// assets, and never gets a JavaScript interface, a remote page or file access.
 public final class GameActivity extends Activity {
     private static final int NIGHT = 0xff101932;
     private static final String MAIN = "https://appassets.androidplatform.net/game/index.html";
     private WebView game;
+    private GameUpdater updates;
     private boolean prompting;
 
     @Override protected void onCreate(Bundle state) {
@@ -45,6 +46,7 @@ public final class GameActivity extends Activity {
             });
         }
         game = new WebView(this);
+        updates = new GameUpdater(this, game);
         game.setBackgroundColor(NIGHT);
         game.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings cfg = game.getSettings();
@@ -77,12 +79,20 @@ public final class GameActivity extends Activity {
         setContentView(root);
         game.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView web, WebResourceRequest request) {
+                if (request.isForMainFrame() && request.hasGesture() && MAIN.equals(web.getUrl())
+                        && "GET".equals(request.getMethod())) {
+                    updates.onLink(request.getUrl().toString());
+                }
                 return true;
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView web, WebResourceRequest request) {
                 if (MAIN.equals(request.getUrl().toString()) && request.isForMainFrame()) {
                     try {
-                        return new WebResourceResponse("text/html","utf-8",getAssets().open("Play.html", AssetManager.ACCESS_STREAMING));
+                        return new WebResourceResponse("text/html", "utf-8", 200, "OK",
+                                Collections.singletonMap("Content-Security-Policy",
+                                        "default-src 'self' blob: data:; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+                                        "object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'"),
+                                getAssets().open("Play.html", AssetManager.ACCESS_STREAMING));
                     } catch (IOException missing) { /* fail closed */ }
                 }
                 final String url = request.getUrl().toString();
@@ -106,6 +116,7 @@ public final class GameActivity extends Activity {
                     if ("true".equals(value)) {
                         root.removeView(splash);
                         web.requestFocus();
+                        updates.start();
                     } else {
                         label.setText("Couldn’t start the game. Update Android System WebView and tap to retry.");
                         label.setGravity(Gravity.CENTER);
@@ -124,6 +135,7 @@ public final class GameActivity extends Activity {
     @Override public void onBackPressed() { navigateBack(); }
     private void navigateBack() {
         if (game == null || prompting) return;
+        if (updates != null && updates.cancelDownload()) return;
         game.evaluateJavascript("window.dungeonBack && window.dungeonBack()", answer -> {
             if (!"\"root\"".equals(answer) || isFinishing() || isDestroyed() || prompting) return;
             prompting=true;
@@ -137,14 +149,17 @@ public final class GameActivity extends Activity {
         });
     }
     @Override protected void onPause() {
+        if (updates != null) updates.pause();
         if (game != null) { game.onPause(); game.pauseTimers(); }
         super.onPause();
     }
     @Override protected void onResume() {
         super.onResume();
         if (game != null) { game.resumeTimers(); game.onResume(); }
+        if (updates != null) updates.resume();
     }
     @Override protected void onDestroy() {
+        if (updates != null) updates.close();
         if (game != null) {
             ((FrameLayout)game.getParent()).removeView(game);
             game.destroy();

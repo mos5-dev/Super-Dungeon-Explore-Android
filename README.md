@@ -1,6 +1,6 @@
 # Super Dungeon Explore for Android
 
-**Development version 0.9.26** · Unofficial fan project
+**Development version 0.9.27** · Unofficial fan project
 
 ## Play on Android
 
@@ -12,7 +12,11 @@ Open this link on your Android phone. The APK includes the game content. You can
 2. If Android asks, review the permission to install apps from your browser or file manager.
 3. Tap **Install** or **Update**, then **Open**.
 
-Save the link for updates. Download each new version and install it over the existing game to keep your saves. Avoid uninstalling the app first.
+**Updating from 0.9.26 or earlier?** Use the link above once and tap **Update**. Keep the old app installed to preserve your saves.
+
+Starting with 0.9.27, the game checks GitHub for updates when it opens. Tap **Download** on the title screen or **Later** to keep playing. If Android asks, review the permission for Dungeon Explore to install updates, return to the game and confirm the installation in Android. You can also tap **Check for updates** beside the version number.
+
+The game works offline. The app contacts GitHub for release information and downloads the full APK only when you choose to update. Your saved games stay on your phone.
 
 When reporting a bug, include the game version, phone model, game set and what you tapped before the issue. A screenshot helps.
 
@@ -42,6 +46,7 @@ For a focused check, run `node Source/tabletop-rules.cjs` or `node Source/lesson
 | Touch controls and rendering | `Source/touch.js`, `Source/table.js`, `Source/viewer.mjs` |
 | Editions and expansion selection | `Source/releases.js`, `Source/expansions.js`, `Source/classic.js` |
 | Android host and version | `Android/GameActivity.java`, `Android/AndroidManifest.xml` |
+| Update checks and installation | `Android/GameUpdater.java`, `Android/UpdateRelease.java`, `Source/updates.js` |
 
 ## Build the Android WebView files
 
