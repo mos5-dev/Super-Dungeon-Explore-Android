@@ -5,14 +5,16 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
-import android.os.SystemClock;
 import android.provider.Settings;
 import android.webkit.WebView;
+
+import org.json.JSONException;
 
 import java.io.File;
 import java.io.IOException;
@@ -37,7 +39,8 @@ public final class GameUpdater {
     private Future<?> job;
     private UpdateRelease offer;
     private int attempt;
-    private long checkedAt;
+    private final ReleaseChecks checks;
+    private long nextCheckAt;
     private boolean started, foreground, checking, manual, downloading, verifying;
     private boolean installing, settings;
     private int sessionId = -1;
@@ -49,6 +52,8 @@ public final class GameUpdater {
         this.web = web;
         packages = activity.getPackageManager();
         cache = new File(activity.getCacheDir(), CACHE_DIR);
+        checks = new ReleaseChecks(activity.getSharedPreferences("github-checks", Context.MODE_PRIVATE),
+                UpdateRelease::latest);
         current = new WeakReference<>(this);
     }
 
@@ -75,7 +80,7 @@ public final class GameUpdater {
         } else if (sessionId >= 0) {
             watchResult();
         } else if (started && !busy() && !downloading && !checking
-                && SystemClock.elapsedRealtime() - checkedAt > 15 * 60 * 1000L) {
+                && System.currentTimeMillis() >= nextCheckAt) {
             check(false);
         }
     }
@@ -139,13 +144,68 @@ public final class GameUpdater {
         return new File(cache, update.sha256 + ".apk");
     }
 
+    interface Fetcher {
+        UpdateRelease.Check fetch(String installed) throws IOException, JSONException;
+    }
+
+    // Called on the update worker. The last successful check belongs to a particular
+    // installed version. A server deadline belongs to the connection across upgrades.
+    static final class ReleaseChecks {
+        static final long FRESH = 4L * 60 * 60 * 1000;
+        private final SharedPreferences saved;
+        private final Fetcher fetcher;
+
+        ReleaseChecks(SharedPreferences saved, Fetcher fetcher) {
+            this.saved = saved;
+            this.fetcher = fetcher;
+        }
+
+        UpdateRelease read(String installed, boolean explicit, long now) throws IOException, JSONException {
+            long retry = saved.getLong("retryAt", 0);
+            long checked = saved.getLong("checked", 0);
+            boolean fresh = checked > 0 && now >= checked && now - checked < FRESH
+                    && installed.equals(saved.getString("installed", ""));
+            if (!explicit && fresh) {
+                String version = saved.getString("offer", "");
+                if (version.isEmpty()) return null;
+                try {
+                    return UpdateRelease.restore(version, saved.getLong("bytes", 0),
+                            saved.getString("digest", ""), installed);
+                } catch (IOException invalid) {
+                    saved.edit().remove("checked").apply();
+                }
+            }
+            // An explicit request bypasses freshness but must still respect GitHub.
+            if (retry > now) throw new UpdateRelease.RateLimited(retry);
+            UpdateRelease.Check result;
+            try {
+                result = fetcher.fetch(installed);
+            } catch (UpdateRelease.RateLimited limited) {
+                saved.edit().putLong("retryAt", limited.retryAt).apply();
+                throw limited;
+            }
+            UpdateRelease next = result.offer;
+            SharedPreferences.Editor record = saved.edit().clear().putString("installed", installed)
+                    .putLong("checked", now).putLong("retryAt", result.retryAt);
+            if (next != null) {
+                record.putString("offer", next.version).putLong("bytes", next.bytes)
+                        .putString("digest", next.sha256);
+            }
+            record.apply();
+            return next;
+        }
+
+        long nextAutomatic() {
+            return Math.max(saved.getLong("checked", 0) + FRESH, saved.getLong("retryAt", 0));
+        }
+    }
+
     private void check(boolean explicit) {
         if (explicit) {
             manual = true;
             show("checking");
         }
         if (checking) return;
-        checkedAt = SystemClock.elapsedRealtime();
         checking = true;
         final int id = ++attempt;
         job = worker.submit(() -> {
@@ -154,20 +214,32 @@ public final class GameUpdater {
                 // Clear a completed update even if the replacement broadcast was missed
                 // and the phone is now offline. Keep newer, uninstalled downloads.
                 UpdateRelease.pruneCache(cache, null, installed.lastUpdateTime);
-                UpdateRelease next = UpdateRelease.latest(installed.versionName);
+                UpdateRelease next = checks.read(installed.versionName, explicit, System.currentTimeMillis());
+                long refresh = checks.nextAutomatic();
                 File keep = next == null ? null : cached(next);
                 UpdateRelease.pruneCache(cache, keep, Long.MAX_VALUE);
                 boolean cached = keep != null && keep.length() == next.bytes;
                 post(id, () -> {
                     checking = false;
+                    nextCheckAt = refresh;
                     offer = next;
                     show(next == null ? (manual ? "current" : "latest") :
                             cached ? "cached" : "available");
                     manual = false;
                 });
+            } catch (UpdateRelease.RateLimited limit) {
+                post(id, () -> {
+                    checking = false;
+                    nextCheckAt = limit.retryAt;
+                    if (manual) show("limited", limit.retryAt);
+                    else if (offer == null) show("idle");
+                    manual = false;
+                });
             } catch (Exception unavailable) {
                 post(id, () -> {
                     checking = false;
+                    // Transient failures are never cached as a successful check.
+                    nextCheckAt = System.currentTimeMillis() + 60_000L;
                     if (manual) show("offline");
                     else if (offer == null) show("idle");
                     manual = false;

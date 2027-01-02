@@ -6,6 +6,7 @@ window.dungeonUpdates = (() => {
   panel.setAttribute('aria-labelledby', 'updateTitle')
   document.body.append(panel)
   let state = '', version = '', bytes = 0, dismissed = '', shown = '', closedCheck = false
+  let retryAt = 0
   const mb = value => Math.round(value / 1000000) + ' MB'
   const busy = () => ['downloading', 'verifying', 'staging', 'installing'].includes(state)
   const onTitle = () => modal.open && modal.classList.contains('titleScreen')
@@ -28,6 +29,9 @@ window.dungeonUpdates = (() => {
   }
 
   function render() {
+    const retryTime = state === 'limited' && retryAt > 0
+      ? new Date(retryAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })
+      : ''
     const messages = {
       available: ['Update available', 'Download from GitHub and confirm the update in Android. Android may ask you to allow installs from Dungeon Explore the first time.', 'Update now', 'download'],
       downloading: ['Downloading', 'Keep Dungeon Explore open.'],
@@ -41,6 +45,7 @@ window.dungeonUpdates = (() => {
       failed: ['Install stopped', 'Android couldn’t finish the update. Retry with the same download.', 'Try again', 'install'],
       checking: ['Checking', 'Looking for a newer version on GitHub…'],
       current: ['Up to date', 'You have the latest version.'],
+      limited: ['Checks paused', 'GitHub has paused update checks. Try again ' + (retryTime ? 'after ' + retryTime : 'in a minute') + '. You can keep playing.'],
       offline: ['Check failed', 'Couldn’t reach the GitHub release. You can still play offline.', 'Try again', 'check'],
       retry: ['Download failed', 'Check your connection and try again. Your game is unchanged.', 'Retry', 'download'],
       space: ['Storage full', 'Free some space on your phone and try again.', 'Retry', 'download'],
@@ -51,7 +56,7 @@ window.dungeonUpdates = (() => {
     const link = (label, target, theme = '') =>
       '<a class="cutGem ' + theme + '" href="' + route + target + '">' + label + '</a>'
     const later = '<button class="cutGem" type="button" data-later>' +
-      (state === 'current' ? 'Done' : state === 'checking' ? 'Close' : 'Later') + '</button>'
+      (state === 'current' || state === 'limited' ? 'Done' : state === 'checking' ? 'Close' : 'Later') + '</button>'
     const controls = state === 'downloading' ? link('Cancel', 'cancel') : busy() ? '' :
       later + (action ? link(action, command, 'ruby') : '')
     if ($('guideTip').parentElement===panel) document.body.append($('guideTip'))
@@ -95,10 +100,11 @@ window.dungeonUpdates = (() => {
 
   function receive(next, offered = '', size = 0, done = 0) {
     if (offered && !/^\d+\.\d+\.\d+$/.test(offered)) return
+    if (next === 'limited') retryAt = Number.isSafeInteger(done) ? done : 0
     state = next
     version = offered
     bytes = size
-    if (['idle', 'latest', 'checking', 'current', 'offline', 'invalid', 'cancelled'].includes(next)) version = ''
+    if (['idle', 'latest', 'checking', 'current', 'limited', 'offline', 'invalid', 'cancelled'].includes(next)) version = ''
     if (next === 'checking') closedCheck = false
     else if (closedCheck) {
       closedCheck = false
@@ -124,7 +130,7 @@ window.dungeonUpdates = (() => {
       return
     }
     title()
-    if (shown !== next && (panel.open || ['checking', 'current', 'offline', 'invalid'].includes(next))) render()
+    if (shown !== next && (panel.open || ['checking', 'current', 'limited', 'offline', 'invalid'].includes(next))) render()
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) title() })
   return { title, receive, back }

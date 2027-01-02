@@ -41,6 +41,18 @@ public final class UpdateReleaseTest {
     }
 
     public static void main(String[] args) throws Exception {
+        // The server clock is two minutes ahead of the phone.
+        long now = 1700000000000L;
+        long server = now + 120000L;
+        check(UpdateRelease.retryAt(200, "59", "1700000420", null, server, now) == 0);
+        check(UpdateRelease.retryAt(200, "0", "1700000420", null, server, now) == now + 301000L);
+        check(UpdateRelease.retryAt(403, "0", "1700000420", null, server, now) == now + 301000L);
+        check(UpdateRelease.retryAt(429, "0", "1700000420", "400", server, now) == now + 401000L);
+        check(UpdateRelease.retryAt(429, "46", "1700000420", "30", server, now) == now + 31000L);
+        check(UpdateRelease.retryAt(429, null, null, "Tue, 14 Nov 2023 22:16:20 GMT", server, now) == now + 61000L);
+        check(UpdateRelease.retryAt(403, "0", "bad", "bad", server, now) == now + 60000L);
+        check(UpdateRelease.retryAt(429, null, null, null, 0, now) == now + 60000L);
+        check(UpdateRelease.retryAt(403, "0", "1699999999", null, 0, now) == now + 60000L);
         check(UpdateRelease.newer("0.10.0", "0.9.27"));
         check(UpdateRelease.newer("1.0.0", "0.99.9"));
         check(!UpdateRelease.newer("0.9.9", "0.9.27"));
@@ -98,7 +110,7 @@ public final class UpdateReleaseTest {
                 partial.delete();
                 other.delete();
             }
-            System.out.println("Release selection, verified staging and offline cache cleanup passed.");
+            System.out.println("GitHub retry timing, release selection, verified staging and offline cache cleanup passed.");
         } finally {
             file.delete();
             folder.delete();

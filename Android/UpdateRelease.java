@@ -16,6 +16,9 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import javax.net.ssl.HttpsURLConnection;
 
@@ -49,6 +52,14 @@ final class UpdateRelease {
         return false;
     }
 
+    // A cached offer has the same restricted version, length and digest as a live one.
+    // Its download URL is always reconstructed from the pinned repository and version.
+    static UpdateRelease restore(String version, long bytes, String digest, String installed) throws IOException {
+        if (!newer(version, installed) || bytes <= 0 || bytes > 1024L * 1024 * 1024
+                || !digest.matches("[a-f0-9]{64}")) throw new IOException("Invalid release details");
+        return new UpdateRelease(version, bytes, digest);
+    }
+
     static UpdateRelease parse(String json, String installed) throws JSONException, IOException {
         JSONObject release = new JSONObject(json);
         String tag = release.getString("tag_name");
@@ -63,14 +74,65 @@ final class UpdateRelease {
             if (!APK.equals(asset.getString("name")) || !"uploaded".equals(asset.getString("state"))) continue;
             long size = asset.getLong("size");
             String digest = asset.getString("digest");
-            if (size <= 0 || size > 1024L * 1024 * 1024 || !digest.matches("sha256:[a-f0-9]{64}")) break;
-            UpdateRelease update = new UpdateRelease(version, size, digest.substring(7));
+            if (!digest.startsWith("sha256:")) break;
+            UpdateRelease update = restore(version, size, digest.substring(7), installed);
             if (update.url().equals(asset.getString("browser_download_url"))) return update;
         }
         throw new IOException("No matching signed release asset");
     }
 
-    static UpdateRelease latest(String installed) throws IOException, JSONException {
+    static final class Check {
+        final UpdateRelease offer;
+        final long retryAt;
+        Check(UpdateRelease offer, long retryAt) {
+            this.offer = offer;
+            this.retryAt = retryAt;
+        }
+    }
+
+    static final class RateLimited extends IOException {
+        final long retryAt;
+        RateLimited(long retryAt) {
+            super("GitHub update checks paused");
+            this.retryAt = retryAt;
+        }
+    }
+
+    private static long seconds(String value) {
+        if (value == null || !value.matches("[0-9]{1,12}")) return 0;
+        return Long.parseLong(value) * 1000L;
+    }
+
+    // Translate the server's reset time into a local deadline even if the phone's
+    // clock is off. Retry-After can be a duration or an HTTP date. Never use
+    // X-RateLimit-Reset alone when requests remain in the hourly bucket.
+    static long retryAt(int status, String remaining, String reset, String after,
+                        long serverTime, long now) {
+        boolean exhausted = "0".equals(remaining);
+        if (status == 200 && !exhausted) return 0;
+        long base = serverTime > 0 ? serverTime : now;
+        long delay = exhausted ? seconds(reset) - base : 0;
+        if (after != null) {
+            long retry = seconds(after);
+            if (retry == 0) {
+                try {
+                    retry = ZonedDateTime.parse(after, DateTimeFormatter.RFC_1123_DATE_TIME)
+                            .toInstant().toEpochMilli() - base;
+                } catch (DateTimeParseException ignored) { /* Fall back below. */ }
+            }
+            delay = Math.max(delay, retry);
+        }
+        // Missing or obsolete timing information on a throttled response.
+        return now + (delay > 0 ? delay + 1000L : 60000L);
+    }
+
+    private static long retryAt(HttpsURLConnection connection, int status) {
+        return retryAt(status, connection.getHeaderField("X-RateLimit-Remaining"),
+                connection.getHeaderField("X-RateLimit-Reset"), connection.getHeaderField("Retry-After"),
+                connection.getDate(), System.currentTimeMillis());
+    }
+
+    static Check latest(String installed) throws IOException, JSONException {
         HttpsURLConnection connection = connect(new URL(API), false);
         try (InputStream in = connection.getInputStream()) {
             ByteArrayOutputStream body = new ByteArrayOutputStream();
@@ -79,7 +141,8 @@ final class UpdateRelease {
                 if (body.size() + n > 512 * 1024) throw new IOException("Release response too large");
                 body.write(block, 0, n);
             }
-            return parse(new String(body.toByteArray(), StandardCharsets.UTF_8), installed);
+            return new Check(parse(new String(body.toByteArray(), StandardCharsets.UTF_8), installed),
+                    retryAt(connection, 200));
         } finally {
             connection.disconnect();
         }
@@ -105,6 +168,9 @@ final class UpdateRelease {
             try {
                 int status = c.getResponseCode();
                 if (status == 200) return c;
+                if (!binary && (status == 429 || status == 403)) {
+                    throw new RateLimited(retryAt(c, status));
+                }
                 String next = c.getHeaderField("Location");
                 if (!binary || next == null || !(status == 301 || status == 302 || status == 303
                         || status == 307 || status == 308)) throw new IOException("GitHub HTTP " + status);
