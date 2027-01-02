@@ -1,6 +1,6 @@
 # Super Dungeon Explore for Android
 
-**Development version 0.9.33** · Unofficial fan project
+**Development version 0.9.34** · Unofficial fan project
 
 Lead a party of heroes or command the monsters as the Consul. Play against the computer or take turns on one Android phone.
 
@@ -58,7 +58,7 @@ Open this link on your Android phone. The APK includes the game content. You can
 2. If Android asks, review the permission to install apps from your browser or file manager.
 3. Tap **Install** or **Update**, then **Open**.
 
-**Updating from 0.9.28 or 0.9.29?** Reopen the game, choose **Download**, then **Open Downloads**. Tap **Dungeon-Explore-v0.9.33.apk** and confirm **Update**. Keep the game installed to preserve your saves. Versions 0.9.30 and 0.9.31 can still use **Update now** for this upgrade.
+**Updating from 0.9.28 or 0.9.29?** Reopen the game, choose **Download**, then **Open Downloads**. Tap **Dungeon-Explore-v0.9.34.apk** and confirm **Update**. Keep the game installed to preserve your saves. Versions 0.9.30 and 0.9.31 can still use **Update now** for this upgrade.
 
 **Updating from 0.9.32 or later?** Reopen the game, choose **Download**, then **Open Downloads**. Tap **Dungeon-Explore-Update.apk** or the filename shown on the update card and confirm **Update** in Android.
 
@@ -66,9 +66,11 @@ Since 0.9.32 the game requests only internet access. A green **Up to date** chec
 
 The game works offline. The app contacts GitHub for release information and downloads the full APK only when you choose to update. Your saved games stay on your phone.
 
-**New in 0.9.33** · Tap the center of a large enemy’s base to target it when it straddles a doorway. Range and line of sight still apply. **Open chest · 1 AP** is now yellow.
+**New in 0.9.34** · Sweep 2 hits a 3 × 2 area from a small base or 4 × 2 from a large base. Choose a side to check the targets. The hero roster uses the miniatures. Setup highlights the next room and **Center on START** marks the entrance.
 
-When reporting a bug, include the game version, phone model, game set and what you tapped before the issue. A screenshot helps.
+**Inspect a rule** · Hover with a pointer or hold a control, square, figure or status icon. Tap a die or the star total for the roll details. Previewing an attack’s range leaves the activation and AP untouched.
+
+[Report a rules issue or gameplay bug](https://github.com/mos5-dev/Super-Dungeon-Explore-Android/issues/new?template=gameplay.yml). Include the version and ruleset. A card name, board position, screenshot or rulebook page helps us reproduce the result. We check the report against the selected edition, add a regression test for confirmed bugs and link the fix to the issue.
 
 ## Work with the source
 

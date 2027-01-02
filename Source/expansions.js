@@ -47,7 +47,7 @@ function chooseBase(){
 function showExpansions() {
   const base=boxDraft[0]
   const options=levelKeys.filter(k=>boxFits(k,base))
-  drawShelf('Expansions',releases[base].name,'Add any or skip',
+  drawShelf('Expansions',releases[base].name,'Optional expansions',
     list(options,k=>shelfBox(k,k,releases[k].name,releases[k].year)),
     btn('bases','‹ Back','cutGem')+btn('boxContents',art('shelf-treasure')+' Contents','cutGem')+btn('chooseTeam','Choose team ›','cutGem ruby'),false)
   paintSelection()
@@ -108,7 +108,7 @@ function acceptBoxes() {
 function teamScreen(){
   const card=(side,img,title,desc)=>btn('role '+side,art('shelf-'+img)+'<b>'+title+'</b><span>'+desc+'</span>','teamFlag '+side)
   show('Choose team',courtTitle('Choose team','rogueart','rangerart')+boxSummary(setup.boxes)+
-    '<div class="guildTeams">'+card('H','paladin','Heroes','Lead your party')+card('C','dragon','Consul','Command the dungeon')+'</div>'+
+    '<div class="guildTeams">'+card('H','paladin','Heroes','Lead the adventuring party')+card('C','dragon','Consul','Spawn and command monsters')+'</div>'+
     '<div class="guildFoot">'+btn('expansions','‹ Expansions','cutGem')+btn('role both','Play both sides locally','cutGem ruby')+'</div>',true)
   modal.classList.add('sidePicker','court')
   modal.querySelector('.title').remove()

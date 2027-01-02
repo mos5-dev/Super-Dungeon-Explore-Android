@@ -177,7 +177,8 @@ function consulChoices() {
 function orderControls(l) {
   const auto = l.win === 'H' ? g.setup.role === 'C' : !g.setup.human
   const winner = l.win === 'H' ? 'Heroes' : 'Consul'
-  const ties = l.h.total === l.c.total ? '<b>Tie · Heroes win ties</b>' : ''
+  const ties = l.h.total === l.c.total ? '<b>Tie · Heroes win ties</b>' :
+    '<b>'+winner+' · '+Math.max(l.h.total,l.c.total)+' to '+Math.min(l.h.total,l.c.total)+' stars</b>'
   return (
     '<div class="startOrder">' +
     ties +

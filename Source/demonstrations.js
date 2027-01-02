@@ -6,6 +6,8 @@ function closeExample(){
   const {dialog,row,scroller,y,raf}=openExample
   openExample=null
   cancelAnimationFrame(raf)
+  if ($('guideTip').parentElement===dialog) document.body.append($('guideTip'))
+  $('guideTip').hidden=true
   dialog.close()
   dialog.remove()
   row.focus({preventScroll:true})
@@ -18,7 +20,7 @@ const exampleHelp={
   Burst:'Choose a square on a target in range. Count outward from that square, including diagonals. Both the user and the center must see each affected square.',
   Cross:'Count straight out from all four edges of the base. Skip the diagonals.',
   Lance:'Pick a side of the base. Trace a straight lane that wide, without turning or aiming diagonally.',
-  Sweep:'Pick a side. Hit the adjacent row along that edge, extending the listed distance past each end.',
+  Sweep:'Choose a side of the base. The number gives the depth in rows. Each row extends one square past both ends of that side.',
   Spray:'Aim straight out from a side. The first row is as wide as the base. Add one square on each side with every row.',
   Push:'Choose a legal landing square farther from the source, up to the distance shown.',
   Pull:'Choose a legal landing square closer to the source, up to the distance shown.',

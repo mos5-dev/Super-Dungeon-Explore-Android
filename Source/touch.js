@@ -304,9 +304,9 @@ function mobileTable(stamp) {
               ? 'Defense'
               : g.phase === 'layout'
                 ? {
-                    sites: 'Place spawns',
+                    sites: 'Place '+placementName(),
                     start: 'Choose START',
-                    heroes: 'Deploy heroes',
+                    heroes: 'Place '+placementName(),
                     chests: 'Place treasure',
                     ready: 'Ready'
                   }[g.place]
@@ -317,14 +317,13 @@ function mobileTable(stamp) {
                     : g.phase === 'order'
                       ? 'Initiative'
                       : g.phase === 'spawn'
-                        ? 'Spawn monsters'
+                        ? (spawnType?'Spawn '+placementName():'Spawn monsters')
                         : g.phase === 'over'
                           ? 'Adventure complete'
                           : g.phase === 'end'
                             ? 'End of round'
-                            : g.side === 'H'
-                              ? 'Heroes’ turn'
-                              : 'Consul’s turn')
+                            : autoSide() ? 'Computer · '+(g.side==='H'?'Heroes':'Consul')
+                              : g.side === 'H' ? 'Heroes’ turn' : 'Consul · Your turn')
   const bar = document.createElement('div')
   bar.className = 'sheetTop'
   bar.innerHTML =
@@ -361,16 +360,17 @@ document.addEventListener(
     $('guideTip').hidden = $('tip').hidden = true
     if (second || !e.isPrimary) return
     inspectFinger = e
-    const hotspot = e.target.closest('[data-help]')
+    const hotspot = ruleTarget(e.target)
     if (!hotspot && e.target !== canvas) return
     holdTimer = setTimeout(() => {
-      if (!inspectFinger) return
+      if (!inspectFinger || !e.target.isConnected) return
       holdActive = true
       if (e.target === canvas) {
         if (drag) drag.moved = true
         pick(e)
       } else {
         hoverRule(e)
+        if ($('guideTip').hidden) {holdActive=false;return}
         const tip = $('guideTip'),
           r = hotspot.getBoundingClientRect()
         const top = r.top - tip.offsetHeight - 14
@@ -384,8 +384,10 @@ document.addEventListener(
 document.addEventListener(
   'pointermove',
   (e) => {
-    if (inspectFinger && Math.hypot(e.clientX - inspectFinger.clientX, e.clientY - inspectFinger.clientY) > 9)
+    if (inspectFinger && Math.hypot(e.clientX - inspectFinger.clientX, e.clientY - inspectFinger.clientY) > 9) {
+      $('guideTip').hidden = $('tip').hidden = true
       cancelHold()
+    }
   },
   true
 )

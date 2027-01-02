@@ -459,7 +459,10 @@ function highlights() {
   else if (g.warp) options = flickerSpots($id(g.warp))
   else if (!choice()) {
     if (g.phase === 'layout') options = placementOptions()
-    if (g.phase === 'spawn') options = g.hostSource ? hostSpots() : spawnType ? spawns(spawnType) : []
+    if (g.phase === 'spawn') {
+      options = g.hostSource ? hostSpots() : spawnType ? spawns(spawnType) : []
+      if (!g.hostSource && !options.length) spawnType = null
+    }
     if (g.phase === 'play' && a && !autoSide()) {
       if (skill === 'shift') options = shiftSpots(a)
       else if(skill==='mend')options=boneSpots(a,6)
@@ -507,6 +510,10 @@ function moveControlled(p) {
   chooseControl(p)
   if (currentControl()) frameUnit($id(currentControl().id))
   render()
+}
+function activationPrice(b){
+  const n=kingRules(g.setup)?classicCost(b):g.hostCredit&&b.host?0:b.cost
+  return n===0?'Free ›':n+' skull'+(n===1?'':'s')+' ›'
 }
 function gamePanel() {
   if(g.muster)return musterPanel()
@@ -567,11 +574,11 @@ function gamePanel() {
     )
     return (
       lettering('MONSTERS') +
-      '<p class="centerText">Choose a monster, then a blue square.</p>' +
+      '<p class="centerText">'+(spawnType?'Place '+placementName()+' on a highlighted square.':'Select a monster to see legal spawn squares.')+'</p>' +
       btn('supply', 'Shared monster supply ›') +
       cures +
       `<p>${sites()
-        .map((a) => a.name + ' ' + g.budget[a.id])
+        .map((a) => a.name + ' · Room '+(roomOf(a)+1)+' · ' + g.budget[a.id]+' ☠')
         .join(
           ' · '
         )} · Bonus ${g.skulls}</p><div class="grid spawnChoices">${list(choices, (t) => btn('spawn ' + t, targetPortrait({ type: t }) + '<div>' + cards[t].name + '<span>' + cards[t].cost + ' ☠ · ' + supplyLeft(t) + ' left</span></div>', spawnType === t ? 'active' : '', !spawns(t).length))}</div>` +
@@ -607,14 +614,12 @@ function gamePanel() {
     return (
       lettering('CONSUL') +
       (kingRules(g.setup)?list(classicGroups(),group=>btn('spawnGroup '+group[0].id,'Spawn · '+group[0].name+' · Room '+group.map(u=>roomOf(u)+1).join(' & '),'primary')):'')+
-      '<small>' +
-      g.points +
-      ' skulls left</small>' +
+      '<strong class="skullBudget">'+g.points+' skull'+(g.points===1?'':'s')+' left</strong>' +
       list(
         can,
         (b) =>
           '<div class="unitChoice">' +
-          person(b,'activate '+b.id,(kingRules(g.setup)?classicCost(b):b.cost)+' skulls ›') +
+          person(b,'activate '+b.id,activationPrice(b)) +
           rangeButton(b, true) +
           '</div>'
       ) +
@@ -1077,6 +1082,7 @@ function tap(b, p, hit, passBone = false) {
     if(g.hostSource)hostPlace(p)
     else spawn(p)
     render()
+    if (isPocket() && options.length && !options.some(q=>roomOf(q)===roomOf(p))) roomView(roomOf(options[0]))
     return
   }
   if (g.phase === 'initiative' && b?.side === 'H' && g.setup.role !== 'C') {

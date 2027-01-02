@@ -272,7 +272,7 @@ function sources(src) {
     '</div>'
   )
 }
-function animatedPool(r) {
+function animatedPool(r,context='') {
   return (
     sources(r.src) +
     '<div class="rolls">' +
@@ -285,7 +285,7 @@ function animatedPool(r) {
         (d.discard ? ' · Discarded' : '') +
         '" aria-label="' +
         val +
-        '" class="cubeBox ' +
+        '" data-roll="' + context + '" class="cubeBox ' +
         (d.discard ? 'discard' : '') +
         '"><div class="cube">' +
         list([0, 1, 2, 3, 4, 5], (j) => art('d' + (start + ((j + d.face) % 6)), 'face')) +
@@ -301,24 +301,36 @@ function animatedPool(r) {
 }
 function hoverRule(e) {
   const box = $('guideTip'),
-    target = e.target.closest?.('[data-help]')
+    target = ruleTarget(e.target)
   if (!target) {
     box.hidden = true
     return
   }
-  const host = modal.open ? modal : document.body
+  const host = target.closest('dialog[open]') || (modal.open ? modal : document.body)
   if (box.parentElement !== host) host.append(box)
-  displayHelp(box, target)
+  box.setAttribute('role','tooltip')
+  paintReference(box, target)
   positionHelp(box, target.getBoundingClientRect())
 }
-document.addEventListener('pointerover', (e) => {
-  if (e.pointerType !== 'touch') hoverRule(e)
-})
+// A redraw under a stationary pointer must not open a new tooltip.
+let lastReference
+function inspectPointer(e) {
+  if (e.pointerType==='touch'||e.buttons||e.target===canvas) return
+  const current=ruleTarget(e.target)
+  if (current===lastReference && !$('guideTip').hidden) return
+  lastReference=current
+  hoverRule(e)
+}
+document.addEventListener('pointermove',inspectPointer)
+document.addEventListener('pointerover',e=>{if(e.pointerType==='pen')inspectPointer(e)})
+let keyboardReference = false
+document.addEventListener('keydown',e=>{keyboardReference=e.key==='Tab'})
+document.addEventListener('pointerdown',()=>{keyboardReference=false;$('guideTip').hidden=true},true)
 document.addEventListener('focusin', (e) => {
-  if (!isPocket() || e.target.matches(':focus-visible')) hoverRule(e)
+  if (keyboardReference && e.target.matches(':focus-visible')) hoverRule(e)
 })
 document.addEventListener('pointerout', (e) => {
-  if (e.pointerType !== 'touch' && (!e.relatedTarget || !e.relatedTarget.closest?.('[data-help]')))
+  if (e.pointerType !== 'touch' && (!e.relatedTarget || !ruleTarget(e.relatedTarget)))
     $('guideTip').hidden = true
 })
 document.addEventListener(

@@ -36,6 +36,26 @@ function aimPlan(a, k, p, eligible) {
     self = selfAim(k),
     cloud = k === 'bam' || k === 'smoke'
   if (self) p = { x: a.x, y: a.y }
+  // A Sweep can be aimed from an empty adjacent square. Select a
+  // real opponent in that lane for defense, never a phantom target.
+  if (mods[k]?.sweep && p) {
+    const facing = sweepSide(a,p)
+    const direct = !p.sweepSide && at(p.x,p.y)
+    const valid = p.sweepSide || (floor(p.x,p.y) && canFocusSquare(a,k,p))
+    if (valid || (direct?.n===2 && eligible.includes(direct))) {
+      const options=sweepChoices(a,k,eligible)
+      const aimed=valid && eligible.includes(direct) && sweepFocus(a,k,direct,facing)
+      const choice=options.find(([,u,hit])=>hit.sweepSide===facing)
+      const hit=aimed || choice?.[2] || (direct?.n===2 && eligible.includes(direct) && focusSquare(a,k,direct,p))
+      if (hit || valid) {
+        const target=hit ? at(hit.x,hit.y) : null
+        const point=hit || {...p,sweepSide:facing}
+        const cells=templateCells(a,k,point)
+        const units=target ? area(a,k,target,point) : []
+        return {a,k,p,point,target,cells,units,danger:heroesAtRisk(a,k,units),note:target?'':'No target on this side'}
+      }
+    }
+  }
   const b = self ? a : p && at(p.x, p.y)
   if (b?.n === 2 && !self && eligible.includes(b) && (hostile(a,b)||cloud)) {
     p = focusSquare(a, k, b, p) || p
@@ -110,6 +130,22 @@ function reviewAim() {
   if (!fresh.target || planned.target !== fresh.target) return render()
   return take(a, skill, fresh.target, fresh.point, true)
 }
+function chooseSweepFace(side) {
+  if (!planned || !mods[skill]?.sweep || !sweepSides.includes(side)) return
+  const {x,y,n}=planned.a
+  selectAim({x:x+(side==='E'?n:side==='W'?-1:0),y:y+(side==='S'?n:side==='N'?-1:0),sweepSide:side})
+}
+function sweepControls(plan) {
+  if (!mods[plan.k]?.sweep) return ''
+  const {a,k,point}=plan, choices=sweepChoices(a,k,aims)
+  return '<div class="faceSelect" aria-label="Sweep direction">'+list(sweepSides,(side,i)=>{
+    const option=choices.find(([,,p])=>p.sweepSide===side)
+    const n=option?area(a,...option).length:0
+    const chosen=point && sweepSide(a,point)===side
+    const title=['North','East','South','West'][i]+' · '+n+' target'+(n===1?'':'s')
+    return '<button class="'+(chosen?'active':'')+'" data-do="sweepFace '+side+'" aria-pressed="'+!!chosen+'" aria-label="'+title+'"'+markup(title+'\n'+(a.n+2)+' squares wide, '+reach(a,k)+' deep. Preview this side.')+'>'+['↑','→','↓','←'][i]+' <small>'+n+'</small></button>'
+  })+'</div>'
+}
 function aimPanel(plan) {
   const { a, k, p, target, units, danger, note } = plan
   const [name, cost, stat] = actions[k],
@@ -141,13 +177,15 @@ function aimPanel(plan) {
     ' · ' +
     (mods[k]?.oil ? '1 potion' : cost+' AP') +
     '</b></div>' +
+    sweepControls(plan) +
     '<div class="aimReadout" aria-live="polite"><div class="aimFocus"><b>' +
     hint +
     '</b>' +
     (count || k==='tide' ? '<span>' + summary + '</span>' : '') +
     '</div>' +
     '<div class="aimNote">' +
-    (detail && !risk ? detail : '') +
+    (!risk && k==='bam' ? 'Stealth · '+units.map(u=>u.name).join(', ') :
+      !risk && mods[k]?.sweep ? (a.n+2)+' wide × '+reach(a,k)+' deep' : detail && !risk ? detail : '') +
     (risk ? '<strong class="' + (warns.length ? 'aimRisk' : '') + '">' + risk + '</strong>' : '') +
     '</div></div>' +
     '<div class="aimButtons">' +

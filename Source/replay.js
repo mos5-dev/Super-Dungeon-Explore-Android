@@ -150,7 +150,7 @@ function presentClash() {
         : d.stat === 'DEX'
           ? 'DEX · Dodge'
           : (d.stat || 'ARM') + (d.dice.length ? ' defense' : ' · Fixed'),
-      animatedPool(d || r)
+      animatedPool(d || r,'defense')
     )
     if (stage.children.length && many && rolls.every(([, d, q]) => !q || q === r))
       stage.lastElementChild.outerHTML = guard
@@ -161,7 +161,7 @@ function presentClash() {
           evade
             ? 'Attack'
             : (attack.stat || actions[k]?.[2] || '') + (many && !rolls[i][2] ? ' · Shared attack' : ' attack'),
-          evade ? '<p>Stealth reduced the range.</p>' : animatedPool(attack)
+          evade ? '<p>Stealth reduced the range.</p>' : animatedPool(attack,'attack')
         ) + guard
     $('verdict').className = hit ? 'wounded' : 'guarded'
     $('verdict').innerHTML =

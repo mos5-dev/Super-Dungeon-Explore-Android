@@ -226,7 +226,32 @@ function applySkill(a, k, b, spot) {
   }
 }
 // Pages 24–26. Measure lanes from the edge of the caster's full base.
-// A sweep runs along the adjacent row. A lance extends the whole facing edge.
+// Classic p. 27 and v1.5 p. 26. A Sweep projects X rows outwards,
+// one square wider on each side of the base. Corners can lie in two lanes.
+// Preserve an explicit facing through preview, confirmation and reactions.
+const sweepSides = ['N','E','S','W']
+function sweepSide(a, point) {
+  if (sweepSides.includes(point.sweepSide)) return point.sweepSide
+  const mid = ((a.n || 1) - 1) / 2
+  const x = point.x - a.x - mid, y = point.y - a.y - mid
+  return Math.abs(x) >= Math.abs(y) ? (x < 0 ? 'W' : 'E') : (y < 0 ? 'N' : 'S')
+}
+function sweepFocus(a,k,b,side) {
+  for (const {x,y} of footprint(b)) {
+    const hit = {x,y,sweepSide:side}
+    if (canFocusSquare(a,k,hit)) return hit
+  }
+}
+function sweepChoices(a,k,eligible) {
+  const options=[]
+  for (const side of sweepSides) {
+    for (const target of eligible) {
+      const hit=sweepFocus(a,k,target,side)
+      if (hit) { options.push([k,target,hit]); break }
+    }
+  }
+  return options
+}
 const centeredBurst = (k) => burst.includes(k) || k === 'shock' || k === 'smoke'
 const directional = (k) => mods[k]?.cross || mods[k]?.sweep || mods[k]?.lance || mods[k]?.spray || k === 'spray' || k === 'breath'
 function pattern(a, k, point) {
@@ -238,10 +263,9 @@ function lanePattern(a,m,point,depth,distance=v=>v){
   const n=a.n||1
   const dx = point.x - a.x - (n - 1) / 2,
     dy = point.y - a.y - (n - 1) / 2,
-    h = m.sweep
-      ? Math.abs(dx) === (n + 1) / 2 || (Math.abs(dy) !== (n + 1) / 2 && Math.abs(dx) >= Math.abs(dy))
-      : Math.abs(dx) >= Math.abs(dy),
-    sign = Math.sign(h ? dx : dy) || 1
+    side = m.sweep && sweepSide(a,point),
+    h = side ? side === 'E' || side === 'W' : Math.abs(dx) >= Math.abs(dy),
+    sign = side ? (side === 'E' || side === 'S' ? 1 : -1) : Math.sign(h ? dx : dy) || 1
   return (p) => {
     const x = p.x - a.x,
       y = p.y - a.y,
@@ -250,7 +274,7 @@ function lanePattern(a,m,point,depth,distance=v=>v){
     const lateral = Math.max(0, -off, off - n + 1)
     if (m.cross) return range(a,p)<=distance(m.cross||1) && ((x >= 0 && x < n) || (y >= 0 && y < n))
     if (m.lance) return f > 0 && f <= distance(m.lance) && lateral === 0
-    if (m.sweep) return f === 1 && lateral <= distance(m.sweep)
+    if (m.sweep) return f >= 1 && f <= distance(m.sweep) && lateral <= 1
     return f >= 1 && f <= distance(depth) && lateral < f
   }
 }

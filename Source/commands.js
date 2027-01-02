@@ -104,10 +104,14 @@ document.addEventListener('click', (e) => {
     case 'locate':
       roomView(roomOf(a))
       return
+    case 'findStart':
+      if(g.start)focusStart()
+      return
     case 'setupUndo':
       return undoPlacement()
     case 'put':
       g.put = +v
+      framePlacement()
       break
     case 'position':
       selected = +v
@@ -323,7 +327,8 @@ document.addEventListener('click', (e) => {
       break
     case 'spawn':
       spawnType = v
-      if (spawns(v).length) frameUnit(spawns(v)[0])
+      const spots=spawns(v)
+      if (spots.length) roomView(roomOf(spots[0]))
       break
     case 'fill':
       fill()
@@ -379,6 +384,8 @@ document.addEventListener('click', (e) => {
     case 'move':
       skill = null
       break
+    case 'sweepFace':
+      return chooseSweepFace(v)
     case 'reviewAim':
       return reviewAim()
     case 'action': {
@@ -393,6 +400,10 @@ document.addEventListener('click', (e) => {
       }
       if (!a || !lineup(a).includes(v) || (!targets(a, v).length && !canAim(a, v))) return
       const ts = targets(a, v)
+      if (!ts.length && canAim(a,v) && !mapSkill(a,v) && canShowRange($id(a.id))) {
+        showRange($id(a.id))
+        return selectRange(v)
+      }
       if(v==='second')return show('Second Chance','<p>Use Withered Ring once. Roll a blue die per printed heart.</p>'+list(fallenForRing(),t=>btn('ringTarget '+t.id,t.name,'primary'))+btn('close','Cancel'))
       if (mapSkill(a, v) || ['shift', 'flicker', 'burrow','ghost','mend'].includes(v)) {
         skill = v

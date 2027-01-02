@@ -92,11 +92,14 @@ phoneTest(
     )
     await choose('missile')
     await page.waitForTimeout(150)
+    await ensure("rangeView?.selected==='missile' && !rangeView.targets.size && !targets(actor(),'missile').length")
     for (const x of [8, 9])
       for (const y of [5, 6]) {
         await tile(x, y)
         await ensure('!modal.open&&!aims.includes($id(2))&&actor().left===3')
       }
+    await bySelector('#rangePanel [data-do="hideRange"]')
+    await ensure('!rangeView&&!skill&&!staged&&actor().left===3')
     console.log(
       'Android',
       'Melee and Missile board taps on all four squares, partial cover and full wall passed'
@@ -241,6 +244,7 @@ phoneTest(
     )
     assert.equal(masks.hammer, 9)
     assert.equal(masks.cleave, 3)
+    assert.equal(masks.tail, 6)
     assert.equal(masks.bite, 6)
     assert.equal(masks.wibble, 1)
     console.log('Android', Object.keys(masks).length, 'templates checked, attack geometry matches combat')

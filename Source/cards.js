@@ -161,7 +161,7 @@ const ruleText = {
   Cross: 'Extends in straight lines along rows and columns, excluding diagonals.',
   Lance: 'Extends in a straight line away from the user, as wide as its base.',
   Spray: 'Widens in a V as it travels away from the user.',
-  Sweep: 'Hits a row of squares along the selected side of the user.',
+  Sweep: 'Choose a side. Hit X rows out from that edge, extending one square past each end.',
   Dangerous: 'Friendly models in the area can also take damage.',
   Knockdown: afflict.Knockdown,
   Fire: afflict.Fire,
@@ -384,9 +384,11 @@ function gearSlots(a) {
     '</div>'
   )
 }
-function availableReason(a, k) {
+function availableReason(a, k,choices) {
   if (missileBlocked(a, k))
     return 'An enemy is adjacent. Move out of melee to use Missile (p. 31). Figures farther away do not block sight (p. 23).'
+  if (!legal(a,k) && k!=='stand' && has(a,'Knockdown'))return 'Stand up before acting.'
+  if (!legal(a,k) && a.ran && !kingRules(g.setup))return 'Running used all action points.'
   if (!legal(a, k))
     return actions[k][1] > a.left
       ? 'Needs ' + actions[k][1] + ' AP. You have ' + a.left + '.'
@@ -394,8 +396,11 @@ function availableReason(a, k) {
         ? 'Make space for the other base first.'
         : k === 'halo'
           ? 'This aura is already active.'
+          : has(a,'Ice') ? 'Ice restricts special actions.'
+          : has(a,'Pacify') && actions[k][2] ? 'Pacify prevents special attacks.'
+          : has(a,'Bind') && !actions[k][2] ? 'Bind prevents special actions.'
           : 'Unavailable with your current status or position.'
-  if (!targets(a, k).length && !canAim(a, k))
+  if (!(choices || targets(a, k)).length && !canAim(a, k))
     return k === 'strike'
       ? 'Move within ' +
           reach(a, k) +
@@ -423,7 +428,9 @@ function actionOrigin(a, k) {
 }
 function skillRow(a, k, enabled) {
   const [title, cost, stat] = actions[k],
-    reason = enabled ? availableReason(a, k) : '',
+    choices = enabled ? targets(a,k) : null,
+    reason = enabled ? availableReason(a, k,choices) : '',
+    previewOnly = enabled && !choices.length && !reason && canAim(a,k),
     active = enabled && skill === k
   const restricted = enabled && missileBlocked(a, k),
     origin = enabled ? actionOrigin(a, k) : ''
@@ -435,15 +442,18 @@ function skillRow(a, k, enabled) {
     cmd +
     ' class="ability ' +
     (active ? 'active ' : '') +
+    (previewOnly ? 'previewOnly ' : '') +
     (stat ? 'attack' : '') +
     '" ' +
     'data-cost="' + abilityCost(k) + '" ' + (reason ? 'aria-disabled="true" ' : '') +
-    markup((origin ? origin + ' · ' : '') + (origin && Object.values(a.gear).some(item=>item?.skill===k) ? grantedHelp(k) : describe(k)) + safetyHint(a, k) + (reason ? '\n' + reason : '')) +
+    markup((reason ? reason+'\n' : previewOnly ? 'Range preview only. No valid target in sight.\n' : '') +
+      (origin ? origin + ' · ' : '') + (origin && Object.values(a.gear).some(item=>item?.skill===k) ? grantedHelp(k) : describe(k)) + safetyHint(a, k)) +
     '><i>' +
     (k === 'run' ? 'All' : k === 'stomp' ? '2' : mods[k]?.oil || k==='transmogrify' ? '1P' : cost) +
     '</i><b>' +
     title +
     (k === 'stomp' ? '<small class="granted">Speed · 0 AP</small>' : origin ? '<small class="granted">' + origin + '</small>' : '') +
+    (previewOnly ? '<small class="actionState">Preview only</small>' : '') +
     '</b><span>' +
     (restricted
       ? 'In melee'

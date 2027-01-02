@@ -13,6 +13,8 @@ window.dungeonUpdates = (() => {
   function dismiss() {
     if (state === 'checking') closedCheck = true
     dismissed = version
+    if ($('guideTip').parentElement===panel) document.body.append($('guideTip'))
+    $('guideTip').hidden=true
     panel.close()
     shown = ''
   }
@@ -52,6 +54,8 @@ window.dungeonUpdates = (() => {
       (state === 'current' || state === 'manual' ? 'Done' : state === 'checking' ? 'Close' : 'Later') + '</button>'
     const controls = state === 'downloading' ? link('Cancel', 'cancel') : busy() ? '' :
       later + (action ? link(action, command, 'ruby') : '')
+    if ($('guideTip').parentElement===panel) document.body.append($('guideTip'))
+    $('guideTip').hidden=true
     panel.innerHTML = courtTitle(heading, 'paladin', 'mageart') +
       '<section class="updateCard"><strong>' + detail + '</strong><p>' + text + '</p>' +
       (state === 'downloading' ? '<progress max="100" value="0" aria-label="Download"></progress><output></output>' : '') +

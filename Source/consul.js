@@ -30,6 +30,12 @@ function useOffense(a, decision) {
   a.aiAttacks = (a.aiAttacks || 0) + 1
   return true
 }
+// Evaluate both faces at a shared corner, including friendly fire and
+// per-target difficulty limits. Execute exactly the facing we scored.
+function offenseOptions(a,k) {
+  const eligible=targets(a,k)
+  return mods[k]?.sweep ? sweepChoices(a,k,eligible) : eligible.map(t=>[k,t])
+}
 function readyMove(a) {
   if (!attacksLeft(a)) return
   if (aiDifficulty() !== 'Hard') {
@@ -37,21 +43,26 @@ function readyMove(a) {
     const options = []
     for (const k of lineup(a)) {
       if (!actions[k]?.[2] || mods[k]?.danger || !legal(a, k)) continue
-      for (const b of targets(a, k)) {
+      for (const move of offenseOptions(a,k)) {
+        const b=move[1]
         if (!hostile(a, b)) continue
-        const affected = area(a, k, b)
+        const affected = area(a, ...move)
         if (!willingToHit(a, affected)) continue
         const count = affected.length
         // Prefer simple attacks and healthy targets on Easy. Medium uses nearby groups.
         const score = easy
           ? (k === 'strike' ? 16 : 0) + b.hp * 2 - count - range(a, b) * 0.1
           : (k==='alluring' && a.hp<a.max ? 4 : 0) - pressure(b) * 12 + b.hp * 0.4 - Math.max(0, count - 1) * 0.65 - range(a, b) * 0.35
-        options.push({ move: [k, b], score })
+        options.push({ move, score })
       }
     }
     return nearest(options, (o) => -o.score)?.move
   }
 
+  const sweeps=lineup(a).filter(k=>mods[k]?.sweep).flatMap(k=>offenseOptions(a,k))
+    .filter(move=>area(a,...move).every(t=>hostile(a,t)))
+  const sweep=nearest(sweeps,move=>-area(a,...move).length)
+  if(sweep && area(a,...sweep).length>1)return sweep
   for (let k of [
     'lifesap','berserk','bolt','screech','cursed','enervate','alluring','batmagic',
     'bladeswind','precision','forestwind','backstrike','knife3',...(a.type==='yajiri'?['sling']:[]),
@@ -71,9 +82,11 @@ function readyMove(a) {
     'javelin',
     'dive',
     'swarm',
+    ...(sweep?[sweep[0]]:[]),
     'strike'
   ]) {
     if (!lineup(a).includes(k)) continue
+    if(sweep && sweep[0]===k)return sweep
     const list = targets(a, k)
     if (list.length) return [k, nearest(list, (b) => b.hp - area(a, k, b).length * 5)]
   }
@@ -185,8 +198,9 @@ function heroOffense(a) {
     best = -Infinity
   for (const k of lineup(a)) {
     if (!actions[k][2] || !legal(a, k) || mods[k]?.danger) continue
-    for (const b of targets(a, k)) {
-      const affected = area(a, k, b)
+    for (const move of offenseOptions(a,k)) {
+      const b=move[1]
+      const affected = area(a,...move)
       if (!willingToHit(a, affected)) continue
       const strength = pool(a, actions[k][2])
         .split('')
@@ -197,12 +211,12 @@ function heroOffense(a) {
           ? (k === 'strike' ? 3 : 0) + b.hp * 0.08 - range(a, b) * 0.6
           : aiDifficulty() === 'Medium'
             ? strength + bonus + (b.site || b.final ? 2 : 0) - pressure(b) * 4 - range(a, b) * 0.2
-            : ((strength + bonus) * (1 + (area(a, k, b).length - 1) * 0.8)) / (actions[k][1] || 0.35) +
+            : ((strength + bonus) * (1 + (affected.length - 1) * 0.8)) / (actions[k][1] || 0.35) +
               (b.final ? 8 : b.site ? 6 : 0) -
               b.hp * 0.07
       if (score > best) {
         best = score
-        pick = [k, b]
+        pick = move
       }
     }
   }

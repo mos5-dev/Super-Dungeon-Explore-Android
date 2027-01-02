@@ -121,11 +121,15 @@ shelfTest(
       await run('fitAll()')
       await page.waitForTimeout(230)
       const initial = await run('scale')
-      await touch('touchStart', [p, { x: x + dx, y, id: 2 }])
-      await touch('touchMove', [p, { x: x + dx * 1.5, y, id: 2 }])
+      // Recompute finger locations after leaving the single-room view.
+      const [x2, y2] = await startSpot()
+      const center = { x: x2, y: y2, id: 1 }, delta = x2 < viewport.width / 2 ? 42 : -42
+      await touch('touchStart', [center, { x: x2 + delta, y: y2, id: 2 }])
+      await touch('touchMove', [center, { x: x2 + delta * 1.5, y: y2, id: 2 }])
       await touch('touchEnd')
       await ok('!startCandidate&&!g.start&&!modal.open')
-      assert.notEqual(await run('scale'), initial)
+      await page.waitForFunction(z => scale !== z, initial)
+      assert.ok(await run('scale') > initial, 'Pinch zoomed in')
       await run('fitAll()')
       await page.waitForTimeout(350)
       console.log('Android', 'hold, drag and pinch leave START unselected')

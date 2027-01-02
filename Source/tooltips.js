@@ -307,7 +307,7 @@ function hoverTracker(e) {
       e.clientY <= r.bottom + pad
     )
   })
-  if (!target) return
+  if (!target) return mapTip(e,'Adventure tracker · '+nextMilestone(),'earth')
   const box = $('tip')
   displayHelp(box, target)
   positionMapTip(box, e)
@@ -361,8 +361,8 @@ function displayHelp(box, target) {
     title = lines.shift()
     badge = 'Potion'
   } else if (target.matches('.ability,.grantedSkill')) {
-    title = target.querySelector('b').firstChild.textContent
-    badge = target.dataset.cost || target.querySelector('i').textContent + ' AP'
+    title = target.querySelector('b')?.firstChild?.textContent || target.textContent.trim()
+    badge = target.dataset.cost || (target.querySelector('i')?.textContent || '') + ' AP'
   } else if (target.closest('.traits')) {
     title = target.textContent.trim()
     badge = 'Trait'

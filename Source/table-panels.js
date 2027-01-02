@@ -146,7 +146,7 @@ function adventureSize() {
   if(kingRules(setup)){
     show('Choose your adventure',difficultyMenu()+'<div class="modes">'+list([3,4,5],(n,i)=>
       btn('size6 '+n,'<div class="modeCast">'+art('figure-'+['emerald','quest','fk'][i])+'</div><strong>'+n+' heroes · '+n+' tiles</strong><span>'+(i?'2–'+(n-1):'2')+' mini-bosses</span><small>Classic</small>','mode mode'+n))+
-      '</div>'+btn('changeTeam','‹ Change side','cutGem'),true)
+      '</div><div class="split">'+btn('changeTeam','‹ Change side','cutGem')+'<span class="backNote">Tap a size to continue</span></div>',true)
     modal.classList.add('adventures','court','classicSize')
     modal.classList.toggle('solo',setup.role!=='both')
     return
@@ -160,7 +160,7 @@ function adventureSize() {
       pane(5, 'Super!', '2 to 2½ hours', 'Two mini-bosses & dungeon boss') +
       '</div><div class="split">' +
       btn('changeTeam', '‹ Change side') +
-      '<span class="backNote">Choose a size to continue</span>' +
+      '<span class="backNote">Tap a size to continue</span>' +
       '</div>',
     true
   )

@@ -36,7 +36,8 @@ phoneTest('doorway', async ({ page, run, ensure, command, shot }) => {
       cameraTo(x + (across ? 1.4 : -0.65), y + (across ? -0.5 : 1.25), across ? 37 : 49)
     }, { across, blocked })
     await command('action missile', '#side')
-    await page.waitForFunction(() => skill === 'missile' && scale === camera.z)
+    await page.waitForFunction(blocked => scale === camera.z &&
+      (blocked ? rangeView?.selected === 'missile' : skill === 'missile'), blocked)
   }
   const tapBase = async (dx,dy) => {
     const [x,y,valid] = await page.evaluate(([dx,dy]) => {
@@ -68,8 +69,11 @@ phoneTest('doorway', async ({ page, run, ensure, command, shot }) => {
     assert.equal(await tapBase(0,0), false)
     await ensure('!modal.open && actor().left===2')
     await arrange(across, true)
+    await ensure("!rangeView.targets.has($id(2)) && !targets(actor(),'missile').includes($id(2)) && !skill")
     assert.equal(await tapBase(0,0), true)
     await ensure("!modal.open && !sight(actor(),$id(2)) && !aims.includes($id(2)) && actor().left===2")
+    await command('hideRange', '#rangePanel')
+    await ensure("!rangeView && !skill && !staged && actor().left===2")
   }
   await arrange(false)
   await run("skill=null;add('chest',4,15);render();cameraTo(5,16,45)")

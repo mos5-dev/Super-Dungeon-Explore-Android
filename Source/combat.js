@@ -568,7 +568,7 @@ function act(a, k, b, spot) {
       tgt: list.map((t) => t.id),
       attack,
       k,
-      focus: spot && { x: spot.x, y: spot.y },
+      focus: spot && { x: spot.x, y: spot.y, ...(spot.sweepSide && {sweepSide:spot.sweepSide}) },
       checked: true
     }
     if (list.some((t) => t.turtle && !t.buff.includes('Shell'))) {

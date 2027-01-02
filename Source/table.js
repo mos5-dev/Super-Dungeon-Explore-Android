@@ -66,15 +66,31 @@ function fitAll() {
   const { w, h } = tableBounds()
   cameraTo(w / 2, h / 2, Math.min((W - 16) / w, (boardHeight() - 16) / h))
 }
+let startPulseUntil = 0
+function focusStart(pulse = true) {
+  if (!g.start) return
+  const [x,y] = center(g.start)
+  cameraTo(x,y,Math.max(1,Math.min(W,boardHeight()) / 8.5))
+  startPulseUntil = pulse ? performance.now() + 1500 : 0
+}
+function framePlacement() {
+  if (!isPocket() || tutorial.active || g.phase !== 'layout') return
+  startPulseUntil = 0
+  if (!g.muster && g.start && ['heroes','ready'].includes(g.place)) return focusStart(false)
+  const legal = placementOptions()
+  if (!legal.length) return
+  const current = legal.find(p => roomOf(p) === camera.focusRoom)
+  roomView(roomOf(current || legal[0]))
+}
 function frameUnit(a) {
-  let [x, y] = center(a)
-  if (
-    x * scale + offX < scale ||
-    x * scale + offX > W - scale ||
-    y * scale + offY < scale ||
-    y * scale + offY > boardHeight() - scale
-  )
-    cameraTo(x, y, Math.max(scale, Math.min((boardHeight() - 16) / 13, W / 13)))
+  if(!a || !W || !boardHeight()) return
+  const [x, y] = center(a)
+  const phone = isPocket() && !tutorial.active
+  const z = Math.min(W-16,boardHeight()-16) / (phone ? 10 : 13)
+  if (phone && (camera.z < z || camera.focusRoom != null) ||
+      x * scale + offX < scale || x * scale + offX > W - scale ||
+      y * scale + offY < scale || y * scale + offY > boardHeight() - scale)
+    cameraTo(x, y, Math.max(camera.z,z))
 }
 function sizeBoard() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -269,9 +285,10 @@ function draw() {
       const [x, y] = center(p, 1),
         is = hover === p,
         flame = tileAt(p.x, p.y) === '*'
-      c.fillStyle = is ? '#fbcd58aa' : flame ? '#ff7a333d' : '#1ccaff38'
-      c.strokeStyle = is ? '#ffe798' : flame ? '#ffa035' : '#6ae7ffba'
-      c.lineWidth = 0.035
+      const placing = g.phase==='layout'||g.phase==='spawn'||g.muster
+      c.fillStyle = is ? '#fbcd58aa' : placing ? '#00dfff58' : flame ? '#ff7a333d' : '#1ccaff38'
+      c.strokeStyle = is ? '#ffe798' : placing ? '#87eeff' : flame ? '#ffa035' : '#6ae7ffba'
+      c.lineWidth = placing ? .055 : .035
       c.fillRect(x - 0.45, y - 0.45, 0.9, 0.9)
       c.strokeRect(x - 0.45, y - 0.45, 0.9, 0.9)
     }
@@ -293,7 +310,7 @@ function draw() {
         : g.phase === 'spawn'
           ? cards[spawnType]?.n
           : g.phase === 'layout'
-            ? $id(selected)?.n
+            ? cards[g.queue?.[g.put]]?.n
             : g.warp
               ? $id(g.warp)?.n
               : turnPiece()?.n
@@ -480,10 +497,37 @@ function healthAnchor(a, x, y, r, q, spent, figures, used) {
   }
   return best
 }
+// Keep hit areas in board coordinates alongside the exact shapes painted
+// this frame, including health badges moved to avoid neighboring labels.
+const labelHits = []
+function labelNote(e) {
+  if (!labelHits.length) return
+  const rect=canvas.getBoundingClientRect()
+  const x=(e.clientX-rect.left-offX)/scale, y=(e.clientY-rect.top-offY)/scale
+  const hit=labelHits.findLast(b=>Math.abs(x-b.x)<=b.r && Math.abs(y-b.y)<=b.r)
+  if(!hit)return
+  const u=hit.unit
+  if (hit.effect) return hit.effect+' · '+(afflict[hit.effect]||boonText[hit.effect]||u.name)
+  return u.name+' · '+turnText(u)+' · '+u.hp+'/'+u.max+' HP'+(u.side==='H'?' · '+u.pot+'/'+u.cap+' potions':'')
+}
 function drawLabels(c, figures) {
+  labelHits.length=0
   c.save()
   c.translate(offX, offY)
   c.scale(scale, scale)
+  if (g.start && startPulseUntil>performance.now()) {
+    const [x,y] = center(g.start)
+    const t = (startPulseUntil-performance.now())/1500
+    c.save()
+    c.strokeStyle='#ffe274'
+    c.shadowBlur=4
+    c.shadowColor='#260d22'
+    c.lineWidth=.095
+    boardCircle(c,x,y,.68+.42*((1-t)*3%1))
+    c.stroke()
+    c.restore()
+    paint()
+  }
   if(startCandidate) {
     const [x,y]=center(startCandidate)
     c.save()
@@ -518,6 +562,8 @@ function drawLabels(c, figures) {
     if (a.side !== 'N' && scale >= (a.site ? 18 : 15)) {
       const [hx, hy] = healthAnchor(a, x, y, r, q, spent, figures, used)
       used.push([x + hx, y + hy, q])
+      labelHits.push({x:x+hx,y:y+hy,r:q,unit:a})
+      if(spent)labelHits.push({x:x+r*.68,y:y-r*.68,r:q,unit:a})
       boardCircle(c, hx, hy, q)
       c.fillStyle = a.side === 'H' ? '#0e3a61' : '#681d31'
       c.fill()
@@ -550,7 +596,13 @@ function drawLabels(c, figures) {
         c.restore()
       }
     }
-    if (conditions.length) drawCounters(c, a, q, conditions)
+    if (conditions.length) {
+      for(const item of counterLayout(a,q,conditions)) {
+        const r=item.size/2
+        labelHits.push({x:x+item.x+r,y:y+item.y+r,r,unit:a,effect:item.s})
+      }
+      drawCounters(c, a, q, conditions)
+    }
     c.restore()
   }
   if (ruler) drawSight(c)
@@ -588,15 +640,25 @@ let mouse4,
 function aiming() {
   return skill && turnPiece() && canAim(turnPiece(), skill)
 }
+function placementBlock(x,y) {
+  if (g.muster) return 'Outside this monster’s legal spawn squares'
+  if (g.place==='sites' && sites().some(u=>roomOf(u)===roomIndex(x,y))) return 'This room already has a spawning point'
+  if (g.place==='chests' && live().some(u=>u.type==='chest' && roomOf(u)===roomIndex(x,y))) return 'This room already has a chest'
+  if (!floor(x,y)) return 'Blocked terrain'
+  if (at(x,y)) return 'Occupied square'
+  if (g.place==='start') return 'Outside the available entrance area'
+  return placementText()
+}
 function pick(e, click = false) {
   if (tutorial.active) {
-    if (click) tutorial.pick(tilePoint(e))
-    return
+    if (click) return tutorial.pick(tilePoint(e))
   }
   if (rangeView) {
     const { x, y, valid } = tilePoint(e)
     canvas.style.cursor = valid ? 'crosshair' : 'grab'
     if (click && valid) checkRangeSquare({ x, y })
+    else if (valid) mapTip(e, (at(x,y)?.name||rangeView.u.name)+' · '+rangeHint(rangeView,{x,y}), 'hero')
+    else $('tip').hidden=true
     return
   }
   const mat = $('trackerTile').getBoundingClientRect()
@@ -615,7 +677,14 @@ function pick(e, click = false) {
     return
   }
   mouse4 = e
-  if (planned) return hoverAim(valid ? { x, y } : null)
+  if (planned) {
+    hoverAim(valid ? { x, y } : null)
+    if (!valid) return
+    const plan = preview || planned
+    const inside = plan.cells.some(p=>p.x===x && p.y===y)
+    const note = a ? a.name+' · '+a.hp+'/'+a.max+' HP' : (floor(x,y)?'Floor':'Wall')
+    return mapTip(e, note+' · '+actions[planned.k][0]+' · '+(inside?'In area':ruler?.caption||'Outside area'),inside?'earth':'hero')
+  }
   if (aiming() && valid) inspectShot(turnPiece(), a || { x, y }, { x, y })
   else if (ruler) {
     ruler = null
@@ -630,12 +699,17 @@ function pick(e, click = false) {
     canvas.style.cursor='pointer'
     return mapTip(e,'Bone Pile · '+pileHelp+' '+stompHelp,'earth')
   }
+  const badge=labelNote(e)
+  if(badge && !ruler) return mapTip(e,badge,a?.side==='C'?'enemy':'hero')
   const tip = $('tip'),
     danger = valid && dangerAt(x, y),
     terrain = valid && forestEffects[tileAt(x, y)]
-  if (!valid || (!ruler && !a && !p && !danger && !terrain && !['*', '~'].includes(tileAt(x, y)))) {
-    tip.hidden = true
-    return
+  if (!valid) {tip.hidden=true;return}
+  if (!ruler && !a && !p && !danger && !terrain && !['*','~'].includes(tileAt(x,y))) {
+    const onStart = g.start && x===g.start.x && y===g.start.y
+    const label = onStart ? 'START' : floor(x,y) ? 'Floor' : 'Wall · Blocks movement and sight'
+    const blocked = g.phase==='layout' && g.place!=='ready' ? ' · '+placementBlock(x,y) : ''
+    return mapTip(e,label+' · Room '+(roomIndex(x,y)+1)+blocked,'earth')
   }
   tip.textContent = ruler
     ? (a?.name || tileName(g.setup.rooms[roomIndex(x, y)].id)) + ' · ' + ruler.caption
@@ -651,6 +725,7 @@ function pick(e, click = false) {
             '×' +
             a.n +
             (a.side === 'N' ? '' : '  ·  ' + a.hp + '/' + a.max + ' HP') +
+            (a.side==='H' ? ' · '+a.pot+'/'+a.cap+' potions' : '') +
             (a.bad.length ? '  ·  ' + a.bad.join(', ') : '')
           : !p
             ? tileAt(x, y) === '*'
@@ -663,7 +738,7 @@ function pick(e, click = false) {
                 (crossesBramble(turnPiece(), p.path) ? ' • Poison' : '')
               : g.place === 'start' && g.phase === 'layout'
                 ? 'START · ' + p.d + ' from hallway'
-                : 'Place here'
+                : 'Place '+(placementName()||'here')+' · Room '+(roomIndex(x,y)+1)
   if (danger && !ruler) {
     const base = a || p || terrain || ['*', '~'].includes(tileAt(x, y)) ? tip.textContent + ' · ' : ''
     tip.textContent =
@@ -706,7 +781,7 @@ canvas.onpointerdown = (e) => {
 }
 canvas.onpointermove = (e) => {
   if (!finger.has(e.pointerId) || !drag) {
-    if (e.pointerType === 'mouse') pick(e)
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') pick(e)
     return
   }
   finger.set(e.pointerId, { x: e.clientX, y: e.clientY })

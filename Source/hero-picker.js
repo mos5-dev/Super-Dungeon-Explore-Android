@@ -202,7 +202,7 @@ function chooseParty() {
     '">' +
     btn(
       'previewHero ' + k,
-      (ART['shelf-'+k]||ART['atlas-'+k+'card']?'<i class="portraitCrop">'+art(ART['shelf-'+k]?'shelf-'+k:'atlas-'+k+'card')+'</i>':art('figure-'+k)) + '<span>' + profiles[k].name + '<small>' + heroGuide[k][0] + '</small></span>',
+      art('figure-'+k,'rosterMini') + '<span>' + profiles[k].name + '<small>' + heroGuide[k][0] + '</small></span>',
       'pickLook',
       false,
       'Read ' + profiles[k].name

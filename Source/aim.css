@@ -200,3 +200,15 @@
     padding: 1px 6px;
   }
 }
+
+.faceSelect {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.faceSelect button {min-height:40px;padding:2px 6px;font:bold 21px/1 system-ui;color:#f7de96}
+.faceSelect button.active {background:linear-gradient(#ffe59c,#f0a139);color:#29162b;border-color:#ffdf8b}
+.faceSelect button small {font:16px var(--display);color:inherit}
+.phone .aimPanel:has(.faceSelect){gap:5px}
+
+/* Leave enough room for the side selector and the complete affected-model line. */
+.phone:not(.sideways) main:has(.faceSelect) {grid-template-rows:minmax(0,1fr) 224px}
+.phone:not(.sideways) main:has(.faceSelect .active):has(.aimRisk) {grid-template-rows:minmax(0,1fr) 245px}
+.phone .aimPanel:has(.faceSelect) .aimNote:empty {display:none}
+.phone .aimPanel:has(.faceSelect) .aimReadout {gap:3px}

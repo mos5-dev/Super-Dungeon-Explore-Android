@@ -185,7 +185,7 @@ function draftView() {
           ' · ' +
           (i % 2 ? 'Heroes' : 'Consul') +
           '</b>'
-        : btn('edge ' + o.col + ' ' + o.row, active ? img(offer4) + '<b>Here</b>' : '+')) +
+        : btn('edge ' + o.col + ' ' + o.row, active ? img(offer4) + '<b>Place here</b>' : '+')) +
       '</div>'
     )
   })
@@ -201,13 +201,13 @@ function draftView() {
       ? 'The computer Consul will place one spawning point in each room. You choose where the party enters.'
       : 'Place one spawning point in each room. The heroes choose where to enter.'
     : map.length
-      ? 'Choose a face and a space. Rotate before placing. Both faces of the tile then leave the supply.'
-      : 'The Consul places the first tile. The heroes place the next one.'
+      ? 'Choose a tile side and a space. Rotate before placing. Both sides leave the supply together.'
+      : 'Choose the first tile and rotate it into position. The Heroes place the next tile.'
   show(
     done ? 'Dungeon map complete' : side + ' · Place tile ' + (map.length + 1) + ' of ' + size,
     '<div class="draft ' +
       (done ? 'done' : '') +
-      '"><div><div class="eyebrow">Preparing the adventure &nbsp; · &nbsp; p. 8</div><p>' +
+      '"><div><p class="tilePrompt">' +
       info +
       '</p>' +
       tray +
@@ -249,6 +249,7 @@ function beginAdventure() {
   homeOpen = paused = false
   fitAll()
   shut()
+  framePlacement()
 }
 const stageSide = () => (['start', 'heroes'].includes(g.place) ? 'H' : 'C')
 function beginPlacement() {
@@ -376,31 +377,37 @@ function placeClick(p) {
   g.placeUndo.push(
     copy({ units: g.units, seq: g.seq, muster:g.muster||null, place: g.place, queue: g.queue, put: g.put, start: g.start || null })
   )
-  const deploying=g.muster?.pack
-  const marker = g.place === 'start'
+  const beforeStep=g.place, beforeGroup=g.muster?.pack
   putPiece(p)
   runPlacement()
-  if (marker || (g.place === 'ready' && g.setup.role === 'H')) roomView(roomOf(g.start))
-  else if (g.muster && g.muster.pack!==deploying) roomView(roomOf(musterGroup(g.muster.pack)[0]))
-  else if (!g.muster && g.place !== 'heroes') fitAll()
   render()
+  if(beforeStep!==g.place || beforeGroup!==g.muster?.pack || g.place!=='heroes' && !g.muster) framePlacement()
 }
 function undoPlacement() {
   const before = g.placeUndo?.pop()
   if (!before) return
   Object.assign(g, before)
   viewCache.clear()
-  if (g.start && g.place === 'heroes') roomView(roomOf(g.start))
-  else fitAll()
   render()
+  framePlacement()
+}
+function placementText(){
+  if(g.muster)return 'Choose a highlighted square in the spawning group.'
+  if(g.place==='sites')return 'One spawning point per room, outside hallways.'
+  if(g.place==='chests')return 'One chest per room on an empty square.'
+  if(g.place==='heroes')return kingRules(g.setup)?'On or beside START.':'Beside START.'
+  return 'Select a highlighted square.'
+}
+function placementName() {
+  return cards[g.muster?.type || (g.phase==='spawn'?spawnType:g.queue?.[g.put])]?.name || ''
 }
 function deploymentPanel() {
   const step = g.place
   const desc = {
-    sites: 'Choose a spawning point and tap a blue square. Place one per room, outside hallways.',
+    sites: placementText(),
     start: 'Pinch to zoom. Hold to trace the path. Choose a blue square within four steps of an open hallway.',
-    heroes: 'Select a hero and tap a blue square beside START. Each hero brings one potion.',
-    chests: 'Place one chest per room on an empty square.',
+    heroes: placementText(),
+    chests: placementText(),
     ready: kingRules(g.setup)?'The heroes take the first turn. Choose one to activate.':'The Consul spawns monsters, then both sides roll WILL.'
   }
   const queue =
@@ -409,11 +416,11 @@ function deploymentPanel() {
       : list(g.queue, (k, i) =>
           btn(
             'put ' + i,
-            art(k, 'avatar') +
+            art('figure-'+k, 'avatar') +
               '<div><b>' +
               cards[k].name +
               '</b><small>' +
-              (i === g.put ? 'Selected' : 'Choose') +
+              (i === g.put ? '◆ Selected' : 'Choose') + (g.queue.filter(t=>t===k).length>1?' · '+(i+1):'') +
               '</small></div>',
             'person ' + (g.put === i ? 'active' : '')
           )
@@ -423,12 +430,11 @@ function deploymentPanel() {
     '<p class="centerText">' +
     desc[step] +
     '</p>' +
-    queue +
     (step === 'ready'
       ? btn('deploy', kingRules(g.setup)?'Enter dungeon →':g.setup.human ? 'Spawn monsters →' : 'Begin round one →', 'primary')
       : '') +
-    (g.placeUndo?.length ? btn('setupUndo', 'Undo placement', 'plain gold') : '') +
-    btn('fit', 'Show full map', 'plain sky') +
-    (g.start ? btn('room ' + roomOf(g.start), 'Go to START', 'plain gold') : '')
+    '<div class="mapControls">'+btn('fit', 'Full map') +
+    (g.start ? btn('findStart','Center on START') : '') +
+    (g.placeUndo?.length ? btn('setupUndo', 'Undo') : '')+'</div>'+queue
   )
 }
