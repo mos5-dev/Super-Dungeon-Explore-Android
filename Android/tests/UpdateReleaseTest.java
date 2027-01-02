@@ -75,15 +75,10 @@ public final class UpdateReleaseTest {
             release.copyVerified(file, copy);
             release.verify(new ByteArrayInputStream(copy.toByteArray()));
             check(Arrays.equals(FILE, copy.toByteArray()));
-            UpdateRelease.verifyExport(new ByteArrayInputStream(FILE), release.sha256);
-            try {
-                UpdateRelease.verifyExport(new ByteArrayInputStream(new byte[]{1, 2}), release.sha256);
-                throw new AssertionError("Modified export accepted for replacement");
-            } catch (IOException expected) { /* Preserve the user's modified file. */ }
             try {
                 release.verify(new ByteArrayInputStream(new byte[]{0, 1, 2, 3, 4}));
                 throw new AssertionError("Damaged saved copy accepted");
-            } catch (IOException expected) { /* File manager must never get this copy. */ }
+            } catch (IOException expected) { /* Never stage an invalid APK. */ }
             check(Arrays.equals(FILE, Files.readAllBytes(file.toPath())));
             File old = new File(folder, release.sha256 + ".apk");
             File partial = new File(folder, "update-1.part");
@@ -103,7 +98,7 @@ public final class UpdateReleaseTest {
                 partial.delete();
                 other.delete();
             }
-            System.out.println("Release selection, verified copies, exports and offline cache cleanup passed.");
+            System.out.println("Release selection, verified staging and offline cache cleanup passed.");
         } finally {
             file.delete();
             folder.delete();

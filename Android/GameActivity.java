@@ -2,7 +2,6 @@ package local.dungeon.explore;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.Intent;
 import android.content.res.AssetManager;
 import android.graphics.Insets;
 import android.os.Build;
@@ -148,12 +147,6 @@ public final class GameActivity extends Activity {
             dialog.setOnDismissListener(d -> prompting=false);
             dialog.show();
         });
-    }
-    @Override protected void onActivityResult(int request, int result, Intent data) {
-        super.onActivityResult(request, result, data);
-        if (updates != null && request == GameUpdater.SAVE_APK) {
-            updates.saveResult(result == RESULT_OK && data != null ? data.getData() : null);
-        }
     }
     @Override protected void onPause() {
         if (updates != null) updates.pause();

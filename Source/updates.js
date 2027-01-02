@@ -6,9 +6,8 @@ window.dungeonUpdates = (() => {
   panel.setAttribute('aria-labelledby', 'updateTitle')
   document.body.append(panel)
   let state = '', version = '', bytes = 0, dismissed = '', shown = '', closedCheck = false
-  let apkName = ''
   const mb = value => Math.round(value / 1000000) + ' MB'
-  const busy = () => ['downloading', 'verifying'].includes(state)
+  const busy = () => ['downloading', 'verifying', 'staging', 'installing'].includes(state)
   const onTitle = () => modal.open && modal.classList.contains('titleScreen')
   function dismiss() {
     if (state === 'checking') closedCheck = true
@@ -30,28 +29,29 @@ window.dungeonUpdates = (() => {
 
   function render() {
     const messages = {
-      available: ['Update available', 'Download the game from GitHub, then open the verified APK in Downloads to finish updating.', 'Download', 'download'],
+      available: ['Update available', 'Download from GitHub and confirm the update in Android. Android may ask you to allow installs from Dungeon Explore the first time.', 'Update now', 'download'],
       downloading: ['Downloading', 'Keep Dungeon Explore open.'],
       verifying: ['Checking update', 'Verifying the download and game signature…'],
-      cached: ['Download complete', 'Save the verified APK to finish updating through Android.', 'Save APK', 'save'],
-      ready: ['Update ready', 'Open ' + apkName + ' in Downloads, then tap Update.', 'Open Downloads', 'downloads'],
-      saved: ['Update saved', 'Open the APK where you saved it and tap Update.', 'Open Downloads', 'downloads'],
-      manual: ['Update ready', 'Open the Dungeon Explore APK you saved in My Files, then tap Update.'],
+      staging: ['Preparing update', 'Sending the verified update to Android…'],
+      installing: ['Installing', 'Tap Update when Android asks. Reopen the game when it finishes.'],
+      cached: ['Update ready', 'The download is ready. Confirm the update in Android.', 'Install update', 'install'],
+      permission: ['Allow updates', 'Android needs permission to install updates from Dungeon Explore. You can return to the game and update later.', 'Settings', 'install'],
+      blocked: ['Install blocked', 'Android blocked this update. Your game and saves are unchanged.', 'Retry', 'install'],
+      installSpace: ['Storage full', 'Free some space and try installing again.', 'Try again', 'install'],
+      failed: ['Install stopped', 'Android couldn’t finish the update. Retry with the same download.', 'Try again', 'install'],
       checking: ['Checking', 'Looking for a newer version on GitHub…'],
       current: ['Up to date', 'You have the latest version.'],
       offline: ['Check failed', 'Couldn’t reach the GitHub release. You can still play offline.', 'Try again', 'check'],
       retry: ['Download failed', 'Check your connection and try again. Your game is unchanged.', 'Retry', 'download'],
       space: ['Storage full', 'Free some space on your phone and try again.', 'Retry', 'download'],
-      storage: ['Storage full', 'Free up space for the APK in Downloads and try again.', 'Save again', 'save'],
-      invalid: ['Update rejected', 'The file did not match this game. Nothing was installed.', 'Check again', 'check'],
-      saveFailed: ['Couldn’t save', 'Choose a folder on your phone and try again.', 'Save again', 'save']
+      invalid: ['Update rejected', 'The file did not match this game. Nothing was installed.', 'Check again', 'check']
     }
     const [heading, text, action, command] = messages[state]
     const detail = version ? 'v' + version + '  ·  ' + mb(bytes) : 'Android  ·  v__VERSION__'
     const link = (label, target, theme = '') =>
       '<a class="cutGem ' + theme + '" href="' + route + target + '">' + label + '</a>'
     const later = '<button class="cutGem" type="button" data-later>' +
-      (state === 'current' || state === 'manual' ? 'Done' : state === 'checking' ? 'Close' : 'Later') + '</button>'
+      (state === 'current' ? 'Done' : state === 'checking' ? 'Close' : 'Later') + '</button>'
     const controls = state === 'downloading' ? link('Cancel', 'cancel') : busy() ? '' :
       later + (action ? link(action, command, 'ruby') : '')
     if ($('guideTip').parentElement===panel) document.body.append($('guideTip'))
@@ -93,12 +93,8 @@ window.dungeonUpdates = (() => {
     if (!document.hidden && version && version !== dismissed && !panel.open) render()
   }
 
-  function receive(next, offered = '', size = 0, done = 0, suffix = 0) {
+  function receive(next, offered = '', size = 0, done = 0) {
     if (offered && !/^\d+\.\d+\.\d+$/.test(offered)) return
-    if (next === 'ready') {
-      const numbered = Number.isInteger(suffix) && suffix > 0 && suffix < 1000000
-      apkName = 'Dungeon-Explore-Update' + (numbered ? ' (' + suffix + ')' : '') + '.apk'
-    }
     state = next
     version = offered
     bytes = size

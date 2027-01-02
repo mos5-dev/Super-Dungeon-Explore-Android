@@ -161,11 +161,6 @@ final class UpdateRelease {
         verifyStream(in, null, null, bytes, sha256);
     }
 
-    // Older builds recorded the exported APK's digest and URI, but not its size.
-    static void verifyExport(InputStream in, String previousDigest) throws IOException {
-        verifyStream(in, null, null, -1, previousDigest);
-    }
-
     void copyVerified(File file, OutputStream out) throws IOException {
         try (FileInputStream in = new FileInputStream(file)) {
             verifyStream(in, out, null, bytes, sha256);
@@ -188,7 +183,7 @@ final class UpdateRelease {
         for (int n; (n = in.read(block)) != -1;) {
             if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
             count += n;
-            if (count > (bytes < 0 ? 1024L * 1024 * 1024 : bytes)) throw new IOException("Oversized update");
+            if (count > bytes) throw new IOException("Oversized update");
             digest.update(block, 0, n);
             if (out != null) out.write(block, 0, n);
             if (progress == null) continue;
@@ -200,7 +195,7 @@ final class UpdateRelease {
         }
         StringBuilder hex = new StringBuilder();
         for (byte b : digest.digest()) hex.append(String.format(Locale.ROOT, "%02x", b & 255));
-        if ((bytes >= 0 && count != bytes) || !hex.toString().equals(sha256)) {
+        if (count != bytes || !hex.toString().equals(sha256)) {
             throw new IOException("Update did not verify");
         }
     }

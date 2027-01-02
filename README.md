@@ -1,6 +1,6 @@
 # Super Dungeon Explore for Android
 
-**Development version 0.9.34** · Unofficial fan project
+**Development version 0.9.35** · Unofficial fan project
 
 Lead a party of heroes or command the monsters as the Consul. Play against the computer or take turns on one Android phone.
 
@@ -58,13 +58,13 @@ Open this link on your Android phone. The APK includes the game content. You can
 2. If Android asks, review the permission to install apps from your browser or file manager.
 3. Tap **Install** or **Update**, then **Open**.
 
-**Updating from 0.9.28 or 0.9.29?** Reopen the game, choose **Download**, then **Open Downloads**. Tap **Dungeon-Explore-v0.9.34.apk** and confirm **Update**. Keep the game installed to preserve your saves. Versions 0.9.30 and 0.9.31 can still use **Update now** for this upgrade.
+**Updating from 0.9.28 or 0.9.29?** Reopen the game, choose **Download**, then **Open Downloads**. Tap **Dungeon-Explore-v0.9.35.apk** and confirm **Update**. Keep the game installed to preserve your saves. Versions 0.9.30 and 0.9.31 can still use **Update now** for this upgrade.
 
-**Updating from 0.9.32 or later?** Reopen the game, choose **Download**, then **Open Downloads**. Tap **Dungeon-Explore-Update.apk** or the filename shown on the update card and confirm **Update** in Android.
+**Updating from 0.9.32 through 0.9.34?** Choose **Download** and **Open Downloads** once more. Tap the file shown on the update card, then **Update**. Keep the game installed to preserve your saves.
 
-Since 0.9.32 the game requests only internet access. A green **Up to date** check on the title screen confirms you have the latest release. The game verifies the download. The game reuses its last unchanged installer when it still has access. Files saved by your browser stay untouched.
+**New in 0.9.35** · For future updates, tap **Update now** in the game and confirm **Update** in Android. Android may ask for permission to install updates from Dungeon Explore the first time. If you cancel, tap **Install update** to reuse the verified download while it’s cached.
 
-The game works offline. The app contacts GitHub for release information and downloads the full APK only when you choose to update. Your saved games stay on your phone.
+The updater uses GitHub for version checks and downloads. It verifies the APK and passes it directly to Android. It keeps the download in private storage until installation or replacement, leaving Downloads untouched. The green **Up to date** check confirms that no newer release is available. Play and saves work offline.
 
 **New in 0.9.34** · Sweep 2 hits a 3 × 2 area from a small base or 4 × 2 from a large base. Choose a side to check the targets. The hero roster uses the miniatures. Setup highlights the next room and **Center on START** marks the entrance.
 
